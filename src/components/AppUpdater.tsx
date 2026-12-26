@@ -1,13 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Capacitor } from "@capacitor/core";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { X } from "lucide-react";
 import { APP_VERSION } from "@/lib/version";
 import { useTur } from "@/lib/tur";
 
 // Raw GitHub: isinya segar dalam sekitar 5 menit setelah rilis
 const UPDATE_JSON_URL = "https://raw.githubusercontent.com/mnz-sal/portalibadah-mobileapk/main/update.json";
+const pembaruan = registerPlugin<{ siap(): Promise<void> }>("Pembaruan");
 const KUNCI_NANTI = "update-nanti";
 const JEDA_NANTI = 24 * 60 * 60 * 1000;
 
@@ -47,6 +48,8 @@ export default function AppUpdater() {
         // Versi web selalu terbaru, jadi hanya aplikasi Android yang perlu memeriksa
         if (Capacitor.getPlatform() !== "android") return;
         const timer = setTimeout(async () => {
+            // Tampilan sudah hidup. Tanpa kabar ini, isi yang baru dipasang dianggap rusak dan dikembalikan (IsiBaru.java)
+            pembaruan.siap().catch(() => { });
             try {
                 const res = await fetch(`${UPDATE_JSON_URL}?t=${Date.now()}`);
                 if (!res.ok) return;

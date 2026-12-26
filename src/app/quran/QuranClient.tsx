@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Search, ChevronRight, BookOpen, Bookmark, Clock, TextSearch, Trash2, X } from "lucide-react";
 import { Surah } from "@/lib/api";
 import { getSurahsByPage, getReadMode, ReadMode } from "@/lib/quran-data";
+import { halamanTersimpan } from "@/lib/mushaf-offline";
 import { JUZ_STARTS, formatRevelation } from "@/lib/juz";
 import AyahNumber from "@/components/AyahNumber";
 import TapLink from "@/components/TapLink";
@@ -44,7 +45,9 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
     const searchParams = useSearchParams();
     const [tab, setTab] = useState<Tab>("surah");
     const [query, setQuery] = useState("");
-    const [readMode, setReadModeState] = useState<ReadMode>("ayat");
+    const [readMode, setReadModeState] = useState<ReadMode>("page");
+    // Terisi hanya saat offline
+    const [savedPages, setSavedPages] = useState<Set<number> | null>(null);
     const [lastRead, setLastRead] = useState<SavedItem | null>(null);
     const [bookmarks, setBookmarks] = useState<SavedItem[]>([]);
 
@@ -57,6 +60,17 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
         if (savedBookmarks) setBookmarks(JSON.parse(savedBookmarks));
         setReadModeState(getReadMode());
     }, [searchParams]);
+
+    useEffect(() => {
+        const update = () => (navigator.onLine ? setSavedPages(null) : halamanTersimpan().then(setSavedPages));
+        update();
+        window.addEventListener("online", update);
+        window.addEventListener("offline", update);
+        return () => {
+            window.removeEventListener("online", update);
+            window.removeEventListener("offline", update);
+        };
+    }, []);
 
     const surahById = useMemo(() => new Map(initialSurahs.map((s) => [s.nomor, s])), [initialSurahs]);
 
@@ -90,8 +104,9 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
         (document.activeElement as HTMLElement | null)?.blur();
     };
 
-    // Buka surah/juz sesuai mode baca terakhir (per ayat atau per halaman)
-    const surahHref = (s: Surah) => (readMode === "page" && s.startPage ? `/quran/page/${s.startPage}` : `/quran/${s.nomor}`);
+    // Buka surah/juz sesuai mode baca terakhir. Offline dan halamannya belum tersimpan: teks per ayat yang dibuka.
+    const byPage = (page?: number) => readMode === "page" && !!page && (!savedPages || savedPages.has(page));
+    const surahHref = (s: Surah) => (byPage(s.startPage) ? `/quran/page/${s.startPage}` : `/quran/${s.nomor}`);
 
     const filteredJuz = useMemo(
         () =>
@@ -212,7 +227,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                 <ul className="divide-y divide-slate-100">
                     {filteredJuz.map((j) => {
                         const s = surahById.get(j.surah);
-                        const href = readMode === "page" ? `/quran/page/${j.page}` : `/quran/${j.surah}#ayat-${j.ayat}`;
+                        const href = byPage(j.page) ? `/quran/page/${j.page}` : `/quran/${j.surah}#ayat-${j.ayat}`;
                         return (
                             <li key={j.juz}>
                                 <TapLink href={href} className="flex items-center gap-3 py-3 active:bg-slate-50">

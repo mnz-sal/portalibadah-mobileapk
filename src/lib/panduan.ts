@@ -67,7 +67,7 @@ export const BAB: Bab[] = [
         cocok: /^\/quran$/,
         langkah: [
             { sasaran: "cari-surah", judul: "Cari surah", isi: "Tulis nama, arti, atau nomornya. Misalnya \"Yasin\" atau \"36\"." },
-            { sasaran: "tab-quran", judul: "Pilih cara membuka", isi: "Per surah, per juz, atau per halaman mushaf. Bacaan yang kamu tandai ada di Tersimpan." },
+            { sasaran: "tab-quran", judul: "Pilih cara membuka", isi: "Cari lewat surah, juz, atau nomor halaman mushaf. Bacaan yang kamu tandai ada di Tersimpan." },
             { sasaran: "cari", buka: "tab-surah", judul: "Cari materi dakwah", isi: "Belum tahu ayatnya? Tekan ini, lalu tulis masalahnya dengan bahasa sehari-hari." },
         ],
         butir: [
@@ -92,12 +92,12 @@ export const BAB: Bab[] = [
             { sasaran: "lompat", judul: "Lompat ke ayat", isi: "Tulis nomor ayatnya, lalu tekan Buka." },
         ],
         butir: [
-            { judul: "Menampilkan terjemahan", cara: ["Buka surahnya.", "Tekan tombol pengaturan di kanan atas.", "Nyalakan Terjemahan."], tunjuk: ["tampilan", "terjemahan"], kata: "arti bahasa indonesia latin" },
-            { judul: "Membesarkan huruf Arab", cara: ["Buka surahnya.", "Tekan tombol pengaturan di kanan atas.", "Tekan A+ di Ukuran huruf Arab."], tunjuk: ["tampilan", "ukuran-arab"], kata: "font kecil ukuran gaya tema gelap terang" },
+            { judul: "Menampilkan terjemahan", cara: ["Buka surahnya, lalu tekan Per Ayat.", "Tekan tombol pengaturan di kanan atas.", "Nyalakan Terjemahan."], tunjuk: ["tampilan", "terjemahan"], kata: "arti bahasa indonesia latin" },
+            { judul: "Membesarkan huruf Arab", cara: ["Buka surahnya, lalu tekan Per Ayat.", "Tekan tombol pengaturan di kanan atas.", "Tekan A+ di Ukuran huruf Arab."], tunjuk: ["tampilan", "ukuran-arab"], kata: "font kecil ukuran gaya tema gelap terang" },
             { judul: "Mendengarkan murottal", cara: ["Tekan Putar untuk satu surah, atau tombol putar di ayatnya.", "Untuk menghafal, tekan Ulangi ayat di kotak audio."], catatan: "Butuh internet.", tunjuk: ["putar", "alat-ayat"], kata: "audio suara ngaji hafalan ulang" },
             { judul: "Menandai, menyalin, dan membagikan ayat", cara: ["Tekan ikon di sebelah kanan nomor ayat.", "Ayat yang ditandai ada di menu Qur'an, bagian Tersimpan."], tunjuk: ["alat-ayat"], kata: "bookmark share copy whatsapp" },
             { judul: "Lompat ke ayat tertentu", cara: ["Tulis nomor ayatnya di bagian atas.", "Tekan Buka."], tunjuk: ["lompat"] },
-            { judul: "Membaca seperti mushaf", cara: ["Tekan Per Halaman di bagian atas surah.", "Geser layar untuk membalik halaman."], tunjuk: ["mode-baca"], kata: "halaman kertas" },
+            { judul: "Kembali ke halaman mushaf", cara: ["Tekan Per Halaman di bagian atas surah."], catatan: "Pilihan terakhirmu diingat untuk surah berikutnya.", tunjuk: ["mode-baca"], kata: "halaman kertas" },
         ],
     },
     {
@@ -108,9 +108,11 @@ export const BAB: Bab[] = [
         langkah: [
             { judul: "Geser untuk membalik", isi: "Geser ke kanan untuk halaman berikutnya, seperti mushaf cetak. Tombolnya hilang sendiri, sentuh layar untuk memunculkannya." },
             { sasaran: "terjemahan-halaman", judul: "Terjemahan dan tafsir", isi: "Tekan untuk membaca arti semua ayat di halaman ini." },
+            { sasaran: "mode-halaman", judul: "Mau dibahas per ayat?", isi: "Tekan Per Ayat untuk terjemahan, penjelasan, dan murottal di tiap ayat." },
             { sasaran: "pilih-halaman", judul: "Pindah jauh", isi: "Geser untuk langsung ke halaman lain, dari 1 sampai 604." },
         ],
         butir: [
+            { judul: "Pindah ke tampilan per ayat", cara: ["Sentuh layar supaya tombolnya muncul.", "Tekan Per Ayat di bagian atas."], catatan: "Pilihan terakhirmu diingat untuk surah berikutnya.", tunjuk: ["mode-halaman"], kata: "mode baca penjelasan mushaf" },
             { judul: "Melihat terjemahan di mode halaman", cara: ["Sentuh layar supaya tombolnya muncul.", "Tekan ikon bahasa di bagian atas."], tunjuk: ["terjemahan-halaman"], kata: "arti tafsir" },
             { judul: "Pindah halaman", cara: ["Geser ke kanan untuk halaman berikutnya.", "Untuk pindah jauh, geser garis di bagian bawah."], tunjuk: ["pilih-halaman"] },
         ],
@@ -125,7 +127,7 @@ export const BAB: Bab[] = [
             { sasaran: "tanya", buka: "penjelasan", judul: "Tanya AI", isi: "Tulis pertanyaanmu soal ayat ini. Jawabannya dibuat di HP, tanpa internet.", ai: "tanya" },
         ],
         butir: [
-            { judul: "Memahami maksud ayat", cara: ["Tekan Penjelasan di bawah ayatnya.", "Gulir ke bawah untuk sebab turun, pendapat ulama, dan ayat yang maknanya dekat."], tunjuk: ["cakupan"], kata: "tafsir arti asbabun nuzul makna" },
+            { judul: "Memahami maksud ayat", cara: ["Buka surahnya, lalu tekan Per Ayat.", "Tekan Penjelasan di bawah ayatnya.", "Gulir ke bawah untuk sebab turun, pendapat ulama, dan ayat yang maknanya dekat."], tunjuk: ["cakupan"], kata: "tafsir arti asbabun nuzul makna" },
             { judul: "Menjelaskan beberapa ayat atau satu surah", cara: ["Buka Penjelasan.", "Pilih Beberapa ayat atau Satu surah."], tunjuk: ["cakupan"] },
             { judul: "Membaca tafsir lengkap Kemenag", cara: ["Buka Penjelasan.", "Gulir sampai bawah, lalu tekan Tafsir lengkap Kemenag."], catatan: "Tafsir lengkap butuh internet." },
             { judul: "Menyalin penjelasan", cara: ["Buka Penjelasan.", "Tekan ikon salin di kanan atas."], tunjuk: ["salin-penjelasan"], kata: "copy catatan" },
@@ -235,7 +237,7 @@ export const BAB: Bab[] = [
             { judul: "Memakai tanpa internet", cara: ["Buka Pengaturan, cari bagian Offline.", "Tekan Simpan di surah atau mushaf, tunggu sampai selesai."], catatan: "Murottal dan tafsir lengkap tetap butuh internet.", tunjuk: ["offline"], kata: "offline kuota sinyal unduh" },
             { judul: "Mengganti tema", cara: ["Buka Pengaturan.", "Pilih temanya di bagian Tema Aplikasi."], tunjuk: ["tema"], kata: "gelap terang sepia warna" },
             { judul: "Memasang foto di Beranda", cara: ["Buka Pengaturan, cari bagian Tampilan.", "Tekan Ambil Foto Latar atau Pilih dari Galeri."], tunjuk: ["foto-latar"], kata: "background gambar latar" },
-            { judul: "Memperbarui aplikasi", cara: ["Saat ada versi baru, kabarnya muncul di aplikasi. Tekan Unduh versi baru.", "Buka berkasnya, lalu tekan Update atau Instal."], catatan: "Bacaan dan ayat yang ditandai tidak hilang.", kata: "update versi terbaru", khususApk: true },
+            { judul: "Memperbarui aplikasi", cara: ["Biasanya tidak perlu apa-apa. Versi baru terpasang sendiri, dan tampil saat aplikasi dibuka lagi.", "Kalau muncul kabar versi baru, tekan Unduh versi baru, buka berkasnya, lalu tekan Update atau Instal."], catatan: "Bacaan dan ayat yang ditandai tidak hilang.", kata: "update versi terbaru", khususApk: true },
         ],
     },
 ];

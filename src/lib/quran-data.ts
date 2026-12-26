@@ -125,15 +125,15 @@ export function getJuzByPage(page: number): number {
     // But for the grid view, this approximation is commonly used, or we could add a `juz_start_page` map.
 }
 
-// Mode baca yang terakhir dipilih: per ayat (teks) atau per halaman (mushaf)
+// Mode baca yang terakhir dipilih. Bawaannya per halaman (mushaf); per ayat hanya bila dipilih sendiri.
 export type ReadMode = "ayat" | "page";
 export const READ_MODE_KEY = "quran-read-mode";
 
 export function getReadMode(): ReadMode {
     try {
-        return localStorage.getItem(READ_MODE_KEY) === "page" ? "page" : "ayat";
+        return localStorage.getItem(READ_MODE_KEY) === "ayat" ? "ayat" : "page";
     } catch {
-        return "ayat";
+        return "page";
     }
 }
 

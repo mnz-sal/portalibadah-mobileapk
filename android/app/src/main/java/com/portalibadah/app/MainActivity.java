@@ -4,6 +4,8 @@ import android.content.Intent;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -15,17 +17,32 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.ServerPath;
 import com.getcapacitor.WebViewListener;
 
+import java.io.File;
 import java.util.Locale;
 
 public class MainActivity extends BridgeActivity {
 
+    /** Isi baru yang belum juga tampil setelah selama ini dianggap rusak */
+    private static final long BATAS_TAMPIL = 30_000;
+
     private Insets lastSafeArea = Insets.NONE;
+    private final Handler jam = new Handler(Looper.getMainLooper());
+    private final Runnable periksaTampil = () -> {
+        if (getBridge() == null || !IsiBaru.sedangDicoba(this)) return;
+        File isi = IsiBaru.mundur(this);
+        if (isi != null) getBridge().setServerBasePath(isi.getAbsolutePath());
+        else getBridge().setServerAssetPath("public");
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(AiLokalPlugin.class);
+        registerPlugin(PembaruanPlugin.class);
+        File isi = IsiBaru.pilih(this);
+        if (isi != null) bridgeBuilder.setServerPath(new ServerPath(ServerPath.PathType.BASE_PATH, isi.getAbsolutePath()));
         super.onCreate(savedInstanceState);
         CekPembaruan.jadwalkan(this);
         // Android 15 ke atas sudah edge-to-edge dan diurus plugin SystemBars bawaan Capacitor.
@@ -34,6 +51,18 @@ public class MainActivity extends BridgeActivity {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             enableLegacyEdgeToEdge();
         }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (IsiBaru.sedangDicoba(this)) jam.postDelayed(periksaTampil, BATAS_TAMPIL);
+    }
+
+    @Override
+    public void onPause() {
+        jam.removeCallbacks(periksaTampil);
+        super.onPause();
     }
 
     private void enableLegacyEdgeToEdge() {

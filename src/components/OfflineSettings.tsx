@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { semuaBerkas } from "@/lib/penjelasan/data";
+import { KabarOffline, simpanMushafAndroid } from "@/lib/mushaf-offline";
 import { BookOpen, BookOpenText, Check, CloudOff, Download, Wifi } from "lucide-react";
 
 type Source = "surah" | "mushaf";
@@ -10,7 +11,7 @@ type Progress = { done: number; total: number; failed: number; finished: boolean
 
 // Hitung isi simpanan: surah (halaman /quran/N) dan halaman mushaf
 async function countSaved() {
-    if (typeof caches === "undefined") return { surah: 0, mushaf: 0 };
+    if (typeof caches === "undefined") return { surah: 0, mushaf: 0, mushafLama: false };
     // Di APK teks 114 surah sudah ikut terpasang bersama aplikasi, tidak perlu diunduh
     const bundled = Capacitor.isNativePlatform();
     const pageKeys = await (await caches.open("pages-v1")).keys();
@@ -18,9 +19,10 @@ async function countSaved() {
     const penjelasan = new Set((await (await caches.open("penjelasan-v1")).keys()).map((r) => new URL(r.url).pathname));
     // Terhitung tersimpan bila teks surah dan penjelasannya sama-sama ada
     const surah = [...halaman].filter((n) => penjelasan.has(`/data/penjelasan/s/${n}.json`)).length;
-    const mushafAll = (await (await caches.open("mushaf-all-v1")).keys()).length;
-    const mushafRecent = (await (await caches.open("mushaf-pages-v1")).keys()).length;
-    return { surah: bundled ? 114 : surah, mushaf: Math.min(604, mushafAll + mushafRecent) };
+    const semua = (await (await caches.open("mushaf-all-v1")).keys()).map((r) => r.url);
+    const terakhir = (await (await caches.open("mushaf-pages-v1")).keys()).map((r) => r.url);
+    const hijau = new Set([...semua, ...terakhir].filter((u) => u.includes("media.qurankemenag.net")));
+    return { surah: bundled ? 114 : surah, mushaf: hijau.size, mushafLama: semua.some((u) => u.includes("quran.ksu.edu.sa")) };
 }
 
 /**
@@ -30,7 +32,7 @@ async function countSaved() {
 export default function OfflineSettings() {
     const [online, setOnline] = useState(true);
     const [supported, setSupported] = useState(true);
-    const [saved, setSaved] = useState({ surah: 0, mushaf: 0 });
+    const [saved, setSaved] = useState({ surah: 0, mushaf: 0, mushafLama: false });
     const [progress, setProgress] = useState<Partial<Record<Source, Progress>>>({});
 
     useEffect(() => {
@@ -44,15 +46,17 @@ export default function OfflineSettings() {
             setSupported(false);
         } else {
             countSaved().then(setSaved);
-            const onMsg = (e: MessageEvent) => {
-                const m = e.data;
-                if (m?.type !== "offline-progress") return;
+            const update = (m: KabarOffline) => {
                 setProgress((p) => ({ ...p, [m.source]: { done: m.done, total: m.total, failed: m.failed, finished: m.finished } }));
                 if (m.finished) countSaved().then(setSaved);
             };
+            const onMsg = (e: MessageEvent) => e.data?.type === "offline-progress" && update(e.data);
+            const onNative = (e: Event) => update((e as CustomEvent<KabarOffline>).detail);
             navigator.serviceWorker.addEventListener("message", onMsg);
+            window.addEventListener("offline-progress", onNative);
             return () => {
                 navigator.serviceWorker.removeEventListener("message", onMsg);
+                window.removeEventListener("offline-progress", onNative);
                 window.removeEventListener("online", on);
                 window.removeEventListener("offline", off);
             };
@@ -64,14 +68,15 @@ export default function OfflineSettings() {
     }, []);
 
     const start = async (source: Source) => {
-        const reg = await navigator.serviceWorker.ready;
         setProgress((p) => ({ ...p, [source]: { done: 0, total: source === "surah" ? 228 + semuaBerkas().length : 604, failed: 0, finished: false } }));
+        if (source === "mushaf" && Capacitor.getPlatform() === "android") return simpanMushafAndroid();
+        const reg = await navigator.serviceWorker.ready;
         reg.active?.postMessage(source === "surah" ? { type: "download-surahs", penjelasan: semuaBerkas() } : { type: "download-mushaf" });
     };
 
     const items: { source: Source; icon: typeof BookOpen; title: string; size: string; count: number; max: number }[] = [
         { source: "surah", icon: BookOpenText, title: "Simpan 114 surah dan penjelasannya", size: "Unduhan sekitar 10 MB", count: saved.surah, max: 114 },
-        { source: "mushaf", icon: BookOpen, title: "Simpan 604 halaman mushaf", size: "Unduhan sekitar 50 MB, sebaiknya pakai Wi-Fi", count: saved.mushaf, max: 604 },
+        { source: "mushaf", icon: BookOpen, title: "Simpan 604 halaman mushaf", size: saved.mushafLama ? "Yang tersimpan masih bingkai coklat. Bingkai hijau sekitar 110 MB" : "Unduhan sekitar 110 MB, sebaiknya pakai Wi-Fi", count: saved.mushaf, max: 604 },
     ];
 
     return (
@@ -99,11 +104,11 @@ export default function OfflineSettings() {
                         const pct = p ? Math.round((p.done / p.total) * 100) : 0;
                         return (
                             <div key={source} data-tur={i === 0 ? "offline" : undefined} className={`p-4 ${i === 0 ? "border-b border-slate-100" : ""}`}>
-                                <div className="flex items-center gap-3">
+                                <div className="flex flex-wrap items-center gap-3">
                                     <div className="w-6 flex items-center justify-center text-slate-500">
                                         <Icon className="w-5 h-5" />
                                     </div>
-                                    <div className="flex-1 min-w-0">
+                                    <div className="flex-1 min-w-36">
                                         <p className="font-medium text-slate-900">{title}</p>
                                         <p className="text-xs text-slate-500">
                                             {complete ? "Sudah tersimpan semua" : `${size} · tersimpan ${count}/${max}`}
@@ -115,7 +120,7 @@ export default function OfflineSettings() {
                                         <button
                                             onClick={() => start(source)}
                                             disabled={!!running || !online}
-                                            className="flex items-center gap-1.5 h-9 px-3 rounded-full bg-emerald-500 text-white text-xs font-semibold disabled:opacity-40"
+                                            className="ml-auto flex items-center gap-1.5 h-9 px-3 rounded-full bg-emerald-500 text-white text-xs font-semibold disabled:opacity-40"
                                         >
                                             <Download className="w-4 h-4" />
                                             {running ? `${pct}%` : count > 0 ? "Lanjutkan" : "Simpan"}

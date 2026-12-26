@@ -97,6 +97,15 @@ async function fromAnyCache(key) {
     return (await caches.match(key)) || null;
 }
 
+// Semua halaman mushaf memakai dokumen yang sama, hanya nomornya yang berbeda. Dokumen halaman 1 selalu tersimpan.
+async function halamanMushaf(url) {
+    const nomor = Number(new URL(url).pathname.match(/^\/quran\/page\/(\d+)\/?$/)?.[1]);
+    const contoh = nomor >= 1 && nomor <= 604 && (await fromAnyCache(`${self.location.origin}/quran/page/1`));
+    if (!contoh) return null;
+    const html = (await contoh.text()).replace("</head>", `<script>window.__halamanMushaf=${nomor}</script></head>`);
+    return new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
+}
+
 // Jaringan dulu, simpanan sebagai cadangan
 async function networkFirst(req, cacheName, key, maxEntries) {
     const network = fetch(req).then(async (res) => {
@@ -221,7 +230,7 @@ self.addEventListener("fetch", (event) => {
                 if (req.mode === "navigate") {
                     // /quran/2 juga tersimpan sebagai /quran/2.html
                     const alt = await fromAnyCache(key.replace(/\/$/, "") + ".html");
-                    return alt || offlinePage();
+                    return alt || (await halamanMushaf(key)) || offlinePage();
                 }
                 return new Response("", { status: 504 });
             })
@@ -248,7 +257,8 @@ async function downloadAll(urls, cacheName, source, opts = {}) {
         while (queue.length) {
             const u = queue.shift();
             try {
-                if (!(await caches.match(u))) {
+                // Halaman mushaf di simpanan "terakhir dibuka" bisa terhapus sendiri, jadi tidak dihitung sudah tersimpan
+                if (!(await (source === "mushaf" ? cache : caches).match(u))) {
                     const res = await fetch(u, opts);
                     if (res.ok && u.includes("/data/penjelasan/")) await simpanPenjelasan(u, res);
                     else if (res.ok || res.type === "opaque") await cache.put(u, res);
@@ -263,6 +273,14 @@ async function downloadAll(urls, cacheName, source, opts = {}) {
     };
     await Promise.all(Array.from({ length: 4 }, worker));
     await report(true);
+    return failed;
+}
+
+// Mushaf hijau sudah lengkap: versi coklat yang dulu diunduh tidak dipakai lagi
+async function buangMushafLama() {
+    const cache = await caches.open(MUSHAF_ALL_CACHE);
+    const lama = (await cache.keys()).filter((r) => new URL(r.url).hostname === "quran.ksu.edu.sa");
+    await Promise.all(lama.map((r) => cache.delete(r)));
 }
 
 self.addEventListener("message", (event) => {
@@ -276,7 +294,9 @@ self.addEventListener("message", (event) => {
     }
     if (msg.type === "download-mushaf") {
         const urls = [];
-        for (let i = 1; i <= 604; i++) urls.push(`https://quran.ksu.edu.sa/png_big/${i}.png`);
-        event.waitUntil(downloadAll(urls, MUSHAF_ALL_CACHE, "mushaf", { mode: "no-cors" }));
+        for (let i = 1; i <= 604; i++) urls.push(`https://media.qurankemenag.net/khat2/QK_${String(i).padStart(3, "0")}.webp`);
+        event.waitUntil(
+            downloadAll(urls, MUSHAF_ALL_CACHE, "mushaf", { mode: "no-cors" }).then((gagal) => (gagal ? undefined : buangMushafLama()))
+        );
     }
 });

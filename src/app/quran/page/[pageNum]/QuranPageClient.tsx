@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
+import { memo, useState, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useCallback } from "react";
 import { flushSync } from "react-dom";
 import { TransformWrapper, TransformComponent, ReactZoomPanPinchContentRef } from "react-zoom-pan-pinch";
 import Link from "next/link";
@@ -55,9 +55,8 @@ const PLAYBACK_MODES: { id: PlaybackMode; label: string; icon: typeof Play }[] =
     { id: "repeat", label: "Ulangi", icon: Repeat1 },
 ];
 
-// Cache lintas navigasi: data teks per halaman dan halaman yang gambarnya sudah termuat
+// Cache lintas navigasi: data teks per halaman
 const pagesCache = new Map<number, QuranPageData>();
-const loadedImages = new Set<number>();
 // URL gambar yang sudah selesai dimuat di sesi ini (sudah ada di cache browser)
 const loadedUrls = new Set<string>();
 
@@ -67,18 +66,42 @@ const WINDOW = 2;
 const juzOfPage = (p: number) => [...JUZ_STARTS].reverse().find((j) => p >= j.page)?.juz ?? 1;
 const titleOfPage = (p: number) => getSurahsByPage(p)[0]?.name_simple ?? "Al-Qur'an";
 
-// Gambar mushaf (tata letak Madinah 604 halaman). Utama: Kemenag; cadangan: King Saud University.
+// Gambar mushaf (tata letak Madinah 604 halaman). Bingkai hijau dari Kemenag selalu didahulukan.
+// Bingkai coklat dari King Saud University hanya dipinjam selama yang hijau tidak bisa diambil.
 type ImageSource = "kemenag" | "ksu";
 const IMAGE_URL: Record<ImageSource, (p: number) => string> = {
     kemenag: (p) => `https://media.qurankemenag.net/khat2/QK_${p.toString().padStart(3, "0")}.webp`,
     ksu: (p) => `https://quran.ksu.edu.sa/png_big/${p}.png`,
 };
-// Batas tunggu sebelum pindah ke sumber cadangan
-const SOURCE_TIMEOUT_MS = 4000;
-// Sumber per halaman; bila sumber utama pernah gagal di sesi ini, halaman berikutnya langsung pakai cadangan
+// Internet lambat masih ditunggu; lewat dari ini servernya dianggap sedang tidak menjawab
+const SOURCE_TIMEOUT_MS = 15000;
+// Jeda sebelum gambar hijau yang gagal diambil lagi
+const RETRY_DELAYS = [700, 2000];
+// Selama cadangan tampil, gambar hijau dicoba lagi tiap sekian
+const RECHECK_MS = 20000;
 const pageSource = new Map<number, ImageSource>();
+const attempts = new Map<number, number>();
+// Halaman yang tidak bisa dimuat dari sumber mana pun
+const failedPages = new Set<number>();
 let primaryDown = false;
-const sourceOf = (p: number): ImageSource => pageSource.get(p) ?? (primaryDown ? "ksu" : "kemenag");
+// Halaman yang versi hijaunya sudah tampil tidak ikut berganti saat halaman lain gagal
+const sourceOf = (p: number): ImageSource =>
+    pageSource.get(p) ?? (primaryDown && !loadedUrls.has(IMAGE_URL.kemenag(p)) ? "ksu" : "kemenag");
+const isLoaded = (p: number) => loadedUrls.has(IMAGE_URL[sourceOf(p)](p));
+
+// Balasan rusak dari server ikut tersimpan di perangkat; dibuang supaya percobaan berikutnya mengambil yang baru
+async function dropSaved(url: string) {
+    try {
+        for (const name of await caches.keys()) await (await caches.open(name)).delete(url);
+    } catch { }
+}
+
+function resetSources() {
+    primaryDown = false;
+    pageSource.clear();
+    attempts.clear();
+    failedPages.clear();
+}
 const cleanTranslation = (text: string) => text.replace(/<sup[^>]*>.*?<\/sup>/g, "").replace(/<[^>]+>/g, "").trim();
 const surahName = (id: number) => QURAN_CHAPTERS.find((c) => c.id === id)?.name_simple ?? `Surah ${id}`;
 
@@ -93,6 +116,7 @@ const MushafSlide = memo(function MushafSlide({
     imageStyle,
     enabled,
     source,
+    attempt,
     onLoaded,
     onFailed,
     onZoomChange,
@@ -104,8 +128,9 @@ const MushafSlide = memo(function MushafSlide({
     // Halaman tetangga baru diunduh setelah halaman aktif tampil
     enabled: boolean;
     source: ImageSource;
+    attempt: number;
     onLoaded: (page: number) => void;
-    onFailed: (page: number, source: ImageSource) => void;
+    onFailed: (page: number, source: ImageSource, slow?: boolean) => void;
     onZoomChange: (zoomed: boolean) => void;
 }) {
     const src = IMAGE_URL[source](page);
@@ -122,18 +147,20 @@ const MushafSlide = memo(function MushafSlide({
         onLoaded(page);
     }, [src, page, onLoaded]);
 
-    // Gambar yang sudah selesai sebelum onLoad terpasang tetap dihitung termuat
+    // Gambar bisa selesai atau gagal sebelum onLoad dan onError terpasang
     useLayoutEffect(() => {
         const img = imgRef.current;
-        if (img?.complete && img.naturalWidth > 0) markLoaded();
-    }, [enabled, src, markLoaded]);
+        if (!img?.complete) return;
+        if (img.naturalWidth > 0) markLoaded();
+        else onFailed(page, source);
+    }, [enabled, src, attempt, markLoaded, onFailed, page, source]);
 
-    // Sumber utama lambat/gagal: minta pindah ke cadangan
+    // Sumber utama tidak menjawab: minta pindah ke cadangan
     useEffect(() => {
         if (!enabled || source !== "kemenag" || loaded) return;
-        const t = setTimeout(() => onFailed(page, source), SOURCE_TIMEOUT_MS);
+        const t = setTimeout(() => onFailed(page, source, true), SOURCE_TIMEOUT_MS);
         return () => clearTimeout(t);
-    }, [enabled, source, loaded, page, onFailed]);
+    }, [enabled, source, attempt, loaded, page, onFailed]);
 
     const isCurrent = offset === 0;
     const ref = useRef<ReactZoomPanPinchContentRef>(null);
@@ -176,7 +203,7 @@ const MushafSlide = memo(function MushafSlide({
                 >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {enabled && <img
-                        key={source}
+                        key={`${source}-${attempt}`}
                         ref={imgRef}
                         src={src}
                         alt={isCurrent ? `Mushaf halaman ${page}` : ""}
@@ -186,7 +213,6 @@ const MushafSlide = memo(function MushafSlide({
                         onLoad={markLoaded}
                         onError={() => {
                             loadedUrls.delete(src);
-                            loadedImages.delete(page);
                             setLoadedSrc(null);
                             onFailed(page, source);
                         }}
@@ -207,7 +233,11 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
     const [sliderPage, setSliderPage] = useState(initialPage);
     const [pageData, setPageData] = useState<QuranPageData | null>(() => pagesCache.get(initialPage) || null);
     const [pageDataLoading, setPageDataLoading] = useState(false);
-    const [currentLoaded, setCurrentLoaded] = useState(() => loadedImages.has(initialPage));
+    // Keadaan gambar disimpan di luar komponen, jadi tampilan disegarkan lewat hitungan ini
+    const [, refreshImages] = useReducer((n: number) => n + 1, 0);
+    const currentLoaded = isLoaded(currentPage);
+    const currentSource = sourceOf(currentPage);
+    const currentFailed = !currentLoaded && failedPages.has(currentPage);
     const [showSpinner, setShowSpinner] = useState(false);
 
     const [theme, setTheme] = useState<ReaderTheme>("yellow");
@@ -281,6 +311,13 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
         setReadMode("page");
     }, []);
 
+    // Offline di web: service worker meminjam halaman 1 untuk halaman yang belum pernah dibuka (public/sw.js)
+    useLayoutEffect(() => {
+        const w = window as { __halamanMushaf?: number };
+        if (w.__halamanMushaf) setCurrentPage(w.__halamanMushaf);
+        delete w.__halamanMushaf;
+    }, []);
+
     const changeTheme = (t: ReaderTheme) => {
         setTheme(t);
         localStorage.setItem("quran-theme", t);
@@ -292,7 +329,6 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
         currentPageRef.current = currentPage;
         setIsZoomed(false);
         setSliderPage(currentPage);
-        setCurrentLoaded(loadedImages.has(currentPage));
         setPageData(pagesCache.get(currentPage) || null);
 
         const url = `/quran/page/${currentPage}`;
@@ -301,26 +337,69 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
 
     // Spinner hanya bila halaman belum termuat lebih dari 300 ms (hindari kedipan)
     useEffect(() => {
-        if (currentLoaded) {
+        if (currentLoaded || currentFailed) {
             setShowSpinner(false);
             return;
         }
         const t = setTimeout(() => setShowSpinner(true), 300);
         return () => clearTimeout(t);
-    }, [currentLoaded]);
+    }, [currentLoaded, currentFailed]);
 
-    const [, forceSourceRefresh] = useState(0);
-    const handleImageFailed = useCallback((p: number, src: ImageSource) => {
-        if (loadedImages.has(p) || src !== "kemenag") return;
-        primaryDown = true;
+    const handleImageFailed = useCallback((p: number, src: ImageSource, slow = false) => {
+        if (isLoaded(p) || src !== sourceOf(p)) return;
+        if (src === "ksu") {
+            failedPages.add(p);
+            refreshImages();
+            return;
+        }
+        const n = attempts.get(p) ?? 0;
+        if (!slow && navigator.onLine && n < RETRY_DELAYS.length) {
+            dropSaved(IMAGE_URL.kemenag(p));
+            setTimeout(() => {
+                attempts.set(p, n + 1);
+                refreshImages();
+            }, RETRY_DELAYS[n]);
+            return;
+        }
+        // Saat offline, halaman lain mungkin tersimpan versi hijaunya, jadi hanya halaman ini yang pindah
+        if (navigator.onLine) primaryDown = true;
         pageSource.set(p, "ksu");
-        forceSourceRefresh((n) => n + 1);
+        refreshImages();
     }, []);
 
     const handleImageLoaded = useCallback((p: number) => {
-        loadedImages.add(p);
-        if (p === currentPageRef.current) setCurrentLoaded(true);
+        failedPages.delete(p);
+        if (p === currentPageRef.current) refreshImages();
     }, []);
+
+    // Selama cadangan tampil (atau halaman gagal dimuat), yang hijau dicoba diam-diam lalu dipasang begitu dapat
+    useEffect(() => {
+        if (currentSource !== "ksu") return;
+        const url = IMAGE_URL.kemenag(currentPage);
+        const recheck = () => {
+            if (!navigator.onLine) return;
+            const img = new Image();
+            img.onload = () => {
+                loadedUrls.add(url);
+                resetSources();
+                refreshImages();
+            };
+            img.onerror = () => dropSaved(url);
+            img.src = url;
+        };
+        recheck();
+        const t = setInterval(recheck, RECHECK_MS);
+        window.addEventListener("online", recheck);
+        return () => {
+            clearInterval(t);
+            window.removeEventListener("online", recheck);
+        };
+    }, [currentSource, currentPage]);
+
+    const retryPage = () => {
+        resetSources();
+        refreshImages();
+    };
 
     const ensurePageData = useCallback(async (p: number): Promise<QuranPageData | null> => {
         const cached = pagesCache.get(p);
@@ -438,9 +517,10 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
     };
 
     // ---- Pindah ke mode per ayat ----
-    const switchToAyatMode = async () => {
+    // Karena halamannya gagal dimuat, bukan karena dipilih: surah berikutnya tetap terbuka per halaman
+    const switchToAyatMode = async (remember = true) => {
         setSwitchingMode(true);
-        setReadMode("ayat");
+        if (remember) setReadMode("ayat");
         const first = (await ensurePageData(currentPage))?.verses[0]?.verseKey;
         if (first) {
             const [s, a] = first.split(":");
@@ -578,11 +658,11 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
                     </button>
                 </div>
                 <div className="px-4 pb-2 max-w-3xl mx-auto">
-                    <div role="tablist" aria-label="Mode baca" className="grid grid-cols-2 p-1 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium">
+                    <div role="tablist" aria-label="Mode baca" data-tur="mode-halaman" className="grid grid-cols-2 p-1 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium">
                         <button
                             role="tab"
                             aria-selected={false}
-                            onClick={switchToAyatMode}
+                            onClick={() => switchToAyatMode()}
                             disabled={switchingMode}
                             className="min-h-8 px-1 rounded-lg text-slate-600 flex items-center justify-center gap-1.5"
                         >
@@ -611,10 +691,23 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
             >
                 {showSpinner && (
                     <div className="absolute inset-0 z-10 flex items-start justify-center pt-[30vh] pointer-events-none">
-                        <LogoLoader
-                            size={56}
-                            label={typeof navigator !== "undefined" && !navigator.onLine ? "Halaman ini belum tersimpan untuk offline" : "Memuat halaman..."}
-                        />
+                        <LogoLoader size={56} label="Memuat halaman..." />
+                    </div>
+                )}
+                {currentFailed && (
+                    <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 px-6 text-center pointer-events-none">
+                        <p className="font-semibold text-slate-900">
+                            {navigator.onLine ? "Halaman ini belum bisa dimuat" : "Halaman ini belum tersimpan untuk offline"}
+                        </p>
+                        <button
+                            onClick={() => switchToAyatMode(false)}
+                            disabled={switchingMode}
+                            className="pointer-events-auto min-h-11 px-5 py-2 rounded-xl bg-emerald-500 text-white font-semibold flex items-center gap-2"
+                        >
+                            {switchingMode && <Loader2 className="w-4 h-4 animate-spin" />}
+                            Baca per ayat
+                        </button>
+                        <button onClick={retryPage} className="pointer-events-auto min-h-11 px-4 font-medium text-slate-600">Coba lagi</button>
                     </div>
                 )}
                 <div className="relative h-full overflow-hidden">
@@ -626,8 +719,9 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
                             animate={!isSwiping && !isResetting}
                             imageStyle={imageFilter}
                             // Halaman yang sudah termuat tetap dipasang agar tidak dimuat ulang saat bolak-balik
-                            enabled={p === currentPage || currentLoaded || loadedImages.has(p)}
+                            enabled={p === currentPage || currentLoaded || isLoaded(p)}
                             source={sourceOf(p)}
+                            attempt={attempts.get(p) ?? 0}
                             onLoaded={handleImageLoaded}
                             onFailed={handleImageFailed}
                             onZoomChange={setIsZoomed}

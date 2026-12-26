@@ -27,7 +27,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
-/** Sekali sehari memeriksa versi baru, lalu memberi satu notifikasi per versi */
+/** Sekali sehari memeriksa versi baru: isi baru disiapkan sendiri, APK baru diberi satu notifikasi per versi */
 public class CekPembaruan extends JobService {
 
     private static final String ALAMAT = "https://raw.githubusercontent.com/mnz-sal/portalibadah-mobileapk/main/update.json";
@@ -66,20 +66,23 @@ public class CekPembaruan extends JobService {
 
     private static void periksa(Context c) throws Exception {
         String terpasang = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
-        String terbaru = ambilVersi();
+        JSONObject kabar = ambilKabar();
+        String terbaru = kabar.getString("version");
         SharedPreferences catatan = c.getSharedPreferences("pembaruan", Context.MODE_PRIVATE);
-        if (!lebihBaru(terbaru, terpasang) || terbaru.equals(catatan.getString("dikabari", ""))) return;
-        if (kabari(c, terbaru)) catatan.edit().putString("dikabari", terbaru).apply();
+        if (lebihBaru(terbaru, terpasang) && !terbaru.equals(catatan.getString("dikabari", "")) && kabari(c, terbaru)) {
+            catatan.edit().putString("dikabari", terbaru).apply();
+        }
+        IsiBaru.periksa(c, kabar);
     }
 
-    private static String ambilVersi() throws Exception {
+    static JSONObject ambilKabar() throws Exception {
         HttpURLConnection h = (HttpURLConnection) new URL(ALAMAT).openConnection();
         h.setConnectTimeout(15_000);
         h.setReadTimeout(15_000);
         try (BufferedReader r = new BufferedReader(new InputStreamReader(h.getInputStream(), StandardCharsets.UTF_8))) {
             StringBuilder s = new StringBuilder();
             for (String b; (b = r.readLine()) != null; ) s.append(b);
-            return new JSONObject(s.toString()).getString("version");
+            return new JSONObject(s.toString());
         } finally {
             h.disconnect();
         }

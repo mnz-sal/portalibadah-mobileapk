@@ -34,6 +34,16 @@ const CHANGELOG: { version: string; date: string; items: string[] }[] = [
         version: APP_VERSION,
         date: RELEASE_DATE,
         items: [
+            "Mushaf per halaman selalu memakai bingkai hijau. Bingkai coklat hanya tampil sementara kalau server gambar hijaunya tidak menjawab.",
+            "Surah dan juz terbuka per halaman. Kalau kamu memilih per ayat, pilihan itu diingat.",
+            "Simpan 604 halaman mushaf di Pengaturan sekarang mengunduh yang hijau, sekitar 110 MB.",
+            "Android: pembaruan isi aplikasi terpasang sendiri. APK hanya perlu diunduh lagi kalau bagian Android-nya berubah.",
+        ],
+    },
+    {
+        version: "1.7.1",
+        date: "26 Desember 2026",
+        items: [
             "Tur aplikasi: tur umum di Beranda, lalu tur tiap menu saat menunya pertama dibuka. Bisa diulang dari Pengaturan.",
             "Buku Panduan di Pengaturan: cara memakai semua fitur, bisa dicari, dan letak tombolnya bisa ditunjukkan langsung.",
             "Perbaikan: Asisten AI tidak lagi lama menyala di HP yang kartu SD-nya bermasalah.",

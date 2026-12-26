@@ -19,7 +19,8 @@ function walk(dir) {
 
 // Menu utama (dokumen + data navigasi) dan halaman cadangan offline
 const routes = ["/", "/quran", "/quran/cari", "/sholat", "/kiblat", "/doa", "/hadits", "/settings", "/panduan", "/about"];
-const urls = new Set(["/offline", "/manifest.webmanifest", "/images/logo-app.png", "/images/logo-mask.png", "/images/masjid.webp", "/images/media-artwork.png", "/fonts/LPMQ-IsepMisbah.woff2"]);
+// Satu halaman mushaf cukup: saat offline sw.js memakainya untuk semua nomor halaman
+const urls = new Set(["/offline", "/quran/page/1", "/manifest.webmanifest", "/images/logo-app.png", "/images/logo-mask.png", "/images/masjid.webp", "/images/media-artwork.png", "/fonts/LPMQ-IsepMisbah.woff2"]);
 for (const r of routes) {
     urls.add(r);
     urls.add(r === "/" ? "/index.txt" : `${r}.txt`);

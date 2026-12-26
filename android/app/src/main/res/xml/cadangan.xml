@@ -4,9 +4,11 @@
     <cloud-backup>
         <exclude domain="external" path="ai/" />
         <exclude domain="sharedpref" path="ai-lokal.xml" />
+        <exclude domain="sharedpref" path="isi-baru.xml" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="external" path="ai/" />
         <exclude domain="sharedpref" path="ai-lokal.xml" />
+        <exclude domain="sharedpref" path="isi-baru.xml" />
     </device-transfer>
 </data-extraction-rules>

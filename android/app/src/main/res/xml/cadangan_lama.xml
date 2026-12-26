@@ -3,4 +3,5 @@
 <full-backup-content>
     <exclude domain="external" path="ai/" />
     <exclude domain="sharedpref" path="ai-lokal.xml" />
+    <exclude domain="sharedpref" path="isi-baru.xml" />
 </full-backup-content>

@@ -90,3 +90,14 @@ cd android && ./gradlew assembleRelease
 1. Naikkan versi di `package.json` dan `android/app/build.gradle`, lalu perbarui `src/lib/version.ts` dan riwayat di halaman Dokumentasi.
 2. Buat rilis GitHub dengan berkas bernama tepat `PortalIbadah.apk`.
 3. Baru setelah itu ubah `update.json`, karena berkas ini yang memicu pemberitahuan ke pengguna.
+
+### Tanpa APK baru (mulai 1.7.2)
+Kalau yang berubah hanya bagian web, pengguna Android tidak perlu mengunduh APK lagi.
+1. Naikkan versi di `package.json` saja. `versionCode` dan `versionName` di `android/app/build.gradle` tetap, karena itu penanda APK yang beredar.
+2. `npm run build`, `npx cap copy android`, lalu `java scripts/BuatIsi.java`.
+3. Lampirkan `android/app/build/isi-<versi>.bin` ke rilis APK yang sedang beredar: `gh release upload <versi APK> <berkas>`. Jangan membuat rilis baru, supaya tautan unduhan APK tidak berpindah.
+4. Taruh baris yang dicetak skrip itu ke daftar `isi` di `update.json`. Nilai `version` di luar `isi` tidak diubah, karena itu versi APK.
+
+Aplikasi memeriksa tanda tangan paketnya, memasangnya saat dibuka berikutnya, dan kembali ke isi sebelumnya kalau yang baru gagal tampil (`IsiBaru.java`).
+
+Kunci tanda tangan APK dan paket ini ada di `~/.android/debug.keystore`. Kalau hilang, pengguna lama tidak bisa diperbarui lagi.
