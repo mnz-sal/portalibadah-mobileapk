@@ -158,7 +158,7 @@ async function cacheFirst(req, cacheName, maxEntries) {
 
 async function offlinePage() {
     return (
-        (await caches.match("/offline.html")) ||
+        (await caches.match("/offline")) ||
         new Response("<h1>Offline</h1><p>Halaman ini belum tersimpan untuk offline.</p>", {
             headers: { "Content-Type": "text/html; charset=utf-8" },
         })
