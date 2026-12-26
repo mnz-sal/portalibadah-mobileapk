@@ -19,3 +19,13 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Capacitor membaca anotasi plugin (izin, nama metode) lewat refleksi saat aplikasi berjalan.
+# Tanpa aturan ini R8 membuangnya dan aplikasi mati saat plugin notifikasi memeriksa izin.
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
+-keep class com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+-keep class com.capgo.mediasession.** { *; }
+
+# Nama kelas dibiarkan asli supaya laporan crash bisa dibaca; ukuran hampir tidak berubah
+-dontobfuscate

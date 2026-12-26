@@ -78,7 +78,7 @@ export default function Navbar() {
     };
 
     // Navbar memakai token tema aplikasi (lihat globals.css), tidak lagi mengikuti tema pembaca Qur'an
-    const currentThemeClass = "bg-white/90 backdrop-blur-lg border-slate-200";
+    const currentThemeClass = "bg-white border-slate-200";
     const getTextStyle = () => "text-slate-900";
     const getButtonStyle = () => "text-slate-600 hover:bg-slate-100";
 
@@ -88,14 +88,14 @@ export default function Navbar() {
     return (
         <>
             {/* Desktop Navbar */}
-            <header className={`sticky top-0 z-50 transition-colors duration-300 border-b ${currentThemeClass}`} style={{ paddingTop: "var(--status-bar-h)" }}>
+            <header className={`batas-teks sticky top-0 z-50 transition-colors duration-300 border-b ${currentThemeClass}`} style={{ paddingTop: "var(--status-bar-h)" }}>
                 <div className="container-app">
                     <nav className="flex items-center justify-between h-16 lg:h-20">
                         {/* Logo */}
                         <Link href="/" className="flex items-center gap-3 group">
                             <LogoMark className="w-9 h-9 lg:w-10 lg:h-10" />
                             <div className="block">
-                                <h1 className={`text-lg font-bold ${getTextStyle()}`}>
+                                <h1 className={`text-lg font-bold whitespace-nowrap ${getTextStyle()}`}>
                                     Portal Ibadah
                                 </h1>
                             </div>
@@ -103,7 +103,7 @@ export default function Navbar() {
 
                         <div className="flex items-center gap-2 md:gap-4">
                             {/* Desktop Nav Links */}
-                            <div className="hidden md:flex items-center gap-1">
+                            <div className="hidden lg:flex items-center gap-1">
                                 {navLinks.map((link) => {
                                     const Icon = link.icon;
                                     const isActive = pathname === link.href;
@@ -112,12 +112,12 @@ export default function Navbar() {
                                         <Link
                                             key={link.href}
                                             href={link.href}
-                                            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 ${isActive
+                                            className={`flex items-center gap-2 px-3 xl:px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 ${isActive
                                                 ? "bg-emerald-500 text-white"
                                                 : getButtonStyle()
                                                 }`}
                                         >
-                                            <Icon className="w-4 h-4" />
+                                            <Icon className="hidden xl:block w-4 h-4" />
                                             <span>{link.label}</span>
                                         </Link>
                                     );
@@ -183,7 +183,7 @@ export default function Navbar() {
                                 className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl transition-colors ${getButtonStyle()}`}
                             >
                                 <Settings className="w-5 h-5" />
-                                <span className="text-[10px] font-medium leading-none">Pengaturan</span>
+                                <span className="teks-nav font-medium leading-none">Pengaturan</span>
                             </Link>
 
                         </div>

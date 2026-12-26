@@ -1,13 +1,13 @@
 "use client";
 
 import { useState, useMemo, useEffect } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, ChevronRight, BookOpen, Bookmark, Clock, Trash2, X } from "lucide-react";
+import { Search, ChevronRight, BookOpen, Bookmark, Clock, TextSearch, Trash2, X } from "lucide-react";
 import { Surah } from "@/lib/api";
 import { getSurahsByPage, getReadMode, ReadMode } from "@/lib/quran-data";
 import { JUZ_STARTS, formatRevelation } from "@/lib/juz";
 import AyahNumber from "@/components/AyahNumber";
+import TapLink from "@/components/TapLink";
 
 interface QuranClientProps {
     initialSurahs: Surah[];
@@ -120,7 +120,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
     return (
         <div className="container-app max-w-2xl pb-8">
             {/* Judul + pencarian + tab (menempel saat di-scroll) */}
-            <div className="sticky top-16 lg:top-20 z-20 -mx-4 px-4 pt-4 pb-3 bg-white/95 backdrop-blur-lg border-b border-slate-100">
+            <div className="sticky top-16 lg:top-20 z-20 -mx-4 px-4 pt-4 pb-3 bg-white border-b border-slate-100">
                 <h1 className="text-xl font-bold text-slate-900 mb-3">Al-Qur&apos;an</h1>
                 <form onSubmit={onSearchSubmit}>
                 <label className="flex items-center gap-2 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-emerald-500 transition-colors">
@@ -143,7 +143,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                 </label>
                 </form>
 
-                <div role="tablist" aria-label="Tampilan" className="grid grid-cols-4 gap-1 mt-3 p-1 rounded-xl bg-slate-50 border border-slate-100">
+                <div role="tablist" aria-label="Tampilan" className="flex gap-1 mt-3 p-1 overflow-x-auto scrollbar-hide rounded-xl bg-slate-50 border border-slate-100">
                     {TABS.map((t) => (
                         <button
                             key={t.id}
@@ -154,7 +154,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                                 setTab(t.id);
                                 window.scrollTo({ top: 0 });
                             }}
-                            className={`h-9 rounded-lg text-sm font-medium transition-colors ${activeTab === t.id ? "bg-emerald-500 text-white shadow-sm" : "text-slate-500"}`}
+                            className={`flex-auto min-h-9 px-1.5 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${activeTab === t.id ? "bg-emerald-500 text-white shadow-sm" : "text-slate-500"}`}
                         >
                             {t.label}
                         </button>
@@ -165,13 +165,23 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
             {/* ===== SURAH ===== */}
             {activeTab === "surah" && (
                 <>
-                    {searching && (
+                    <TapLink
+                        href={searching ? `/quran/cari?q=${encodeURIComponent(query.trim())}` : "/quran/cari"}
+                        className="flex items-center gap-3 min-h-14 py-2 border-b border-slate-100 active:bg-slate-50"
+                    >
+                        <span className="w-10 flex justify-center text-emerald-600"><TextSearch className="w-5 h-5" /></span>
+                        <span className="flex-1 min-w-0 font-semibold text-slate-900 truncate">
+                            {searching ? `Cari ayat tentang "${query.trim()}"` : "Cari ayat per topik"}
+                        </span>
+                        <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
+                    </TapLink>
+                    {searching && filteredSurahs.length > 0 && (
                         <p className="pt-3 text-xs text-slate-500">{filteredSurahs.length} surah ditemukan</p>
                     )}
                     <ul className="divide-y divide-slate-100">
                         {filteredSurahs.map((s) => (
                             <li key={s.nomor}>
-                                <Link href={surahHref(s)} className="flex items-center gap-3 py-3 active:bg-slate-50">
+                                <TapLink href={surahHref(s)} className="flex items-center gap-3 py-3 active:bg-slate-50">
                                     <AyahNumber number={s.nomor} size={40} />
                                     <div className="flex-1 min-w-0">
                                         <p className="font-semibold text-slate-900 truncate">{s.namaLatin}</p>
@@ -181,7 +191,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                                     </div>
                                     <p className="font-arabic text-xl text-emerald-700 shrink-0" style={{ lineHeight: 1.6 }} lang="ar">{s.nama}</p>
                                     <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
-                                </Link>
+                                </TapLink>
                             </li>
                         ))}
                     </ul>
@@ -203,7 +213,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                         const href = readMode === "page" ? `/quran/page/${j.page}` : `/quran/${j.surah}#ayat-${j.ayat}`;
                         return (
                             <li key={j.juz}>
-                                <Link href={href} className="flex items-center gap-3 py-3 active:bg-slate-50">
+                                <TapLink href={href} className="flex items-center gap-3 py-3 active:bg-slate-50">
                                     <AyahNumber number={j.juz} size={40} />
                                     <div className="flex-1 min-w-0">
                                         <p className="font-semibold text-slate-900">Juz {j.juz}</p>
@@ -212,7 +222,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                                         </p>
                                     </div>
                                     <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
-                                </Link>
+                                </TapLink>
                             </li>
                         );
                     })}
@@ -229,7 +239,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                             <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Juz {juz}</h2>
                             <div className="grid grid-cols-4 gap-2">
                                 {pages.map((p) => (
-                                    <Link
+                                    <TapLink
                                         key={p}
                                         href={`/quran/page/${p}`}
                                         className="flex flex-col items-center justify-center py-2 rounded-xl bg-slate-50 border border-slate-100 active:bg-slate-100"
@@ -238,7 +248,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                                         <span className="text-[10px] text-slate-500 truncate max-w-full px-1">
                                             {getSurahsByPage(p)[0]?.name_simple}
                                         </span>
-                                    </Link>
+                                    </TapLink>
                                 ))}
                             </div>
                         </section>
@@ -253,7 +263,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                     <section>
                         <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Terakhir dibaca</h2>
                         {lastRead ? (
-                            <Link
+                            <TapLink
                                 href={itemHref(lastRead)}
                                 className="flex items-center gap-3 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25"
                             >
@@ -262,7 +272,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                                     {lastRead.name}{lastRead.ayat ? `, ayat ${lastRead.ayat}` : ""}
                                 </span>
                                 <ChevronRight className="w-5 h-5 text-emerald-600 shrink-0" />
-                            </Link>
+                            </TapLink>
                         ) : (
                             <p className="text-sm text-slate-500">Belum ada bacaan.</p>
                         )}
@@ -276,7 +286,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                             <ul className="rounded-2xl border border-slate-100 divide-y divide-slate-100 overflow-hidden">
                                 {filteredBookmarks.map((b) => (
                                     <li key={b.date} className="flex items-center">
-                                        <Link href={itemHref(b)} className="flex-1 min-w-0 flex items-center gap-3 p-3 active:bg-slate-50">
+                                        <TapLink href={itemHref(b)} className="flex-1 min-w-0 flex items-center gap-3 p-3 active:bg-slate-50">
                                             {b.type === "surah"
                                                 ? <Bookmark className="w-5 h-5 fill-current text-emerald-600 shrink-0" />
                                                 : <BookOpen className="w-5 h-5 text-emerald-600 shrink-0" />}
@@ -286,7 +296,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                                                     {new Date(b.date).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
                                                 </span>
                                             </span>
-                                        </Link>
+                                        </TapLink>
                                         <button
                                             onClick={() => removeBookmark(b.date)}
                                             aria-label={`Hapus bookmark ${b.name}`}

@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap');
 
 /* Font Mushaf Standar Indonesia (Lajnah Pentashihan Mushaf Al-Qur'an, Kemenag RI).
    Disimpan lokal agar tampilan harakat sama di iPhone, Android, dan APK (offline). */
@@ -116,10 +115,12 @@
 /* Tinggi navigasi bawah & mini player (diatur oleh BottomNav / MiniPlayer) */
 :root {
   --nav-h: 0px;
+  /* Pembesaran teks dari sistem HP (1 = normal), diukur themeInitScript */
+  --skala-teks: 1;
   --player-h: 0px;
 }
 
-@media (max-width: 767px) {
+@media (max-width: 1023px) {
   html[data-bottomnav="on"] {
     --nav-h: 64px;
   }
@@ -142,6 +143,8 @@
     font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     @apply bg-white text-slate-900 antialiased;
     line-height: 1.6;
+    /* Kata yang lebih lebar dari layar (teks HP diperbesar) dipatahkan, bukan melebarkan halaman */
+    overflow-wrap: break-word;
   }
 
   /* Rasa aplikasi native: teks tidak bisa disorot/dipilih dan tidak ada kilatan saat disentuh.
@@ -197,12 +200,55 @@ nextjs-portal,
    ========================================== */
 @layer components {
 
+  /* Label navigasi hanya boleh membesar sampai 1,2 kali supaya enam menu tetap muat di HP kecil */
+  .teks-nav {
+    font-size: calc(var(--ukuran-nav, 10.5px) * min(1, 1.2 / var(--skala-teks)));
+  }
+
+  /* Bilah atas dan kartu jam punya tinggi terbatas: teksnya ikut membesar, tetapi berhenti di 1,3 kali.
+     Isi bacaan tetap mengikuti ukuran penuh dari sistem HP. */
+  .batas-teks {
+    --susut: min(1, 1.3 / var(--skala-teks));
+    font-size: calc(1rem * var(--susut));
+  }
+
+  .batas-teks .text-\[11px\] { font-size: calc(11px * var(--susut)); }
+  .batas-teks .text-xs { font-size: calc(0.75rem * var(--susut)); line-height: calc(1rem * var(--susut)); }
+  .batas-teks .text-sm { font-size: calc(0.875rem * var(--susut)); line-height: calc(1.25rem * var(--susut)); }
+  .batas-teks .text-lg { font-size: calc(1.125rem * var(--susut)); line-height: calc(1.75rem * var(--susut)); }
+  .batas-teks .text-xl { font-size: calc(1.25rem * var(--susut)); }
+  .batas-teks .text-2xl { font-size: calc(1.5rem * var(--susut)); line-height: calc(2rem * var(--susut)); }
+  .batas-teks .text-4xl { font-size: calc(2.25rem * var(--susut)); line-height: 1; }
+
+  /* Lima kolom jadwal di beranda: di layar sempit hurufnya mengikuti lebar kolom supaya "Maghrib" tidak patah */
+  .batas-teks .kolom-jadwal.text-\[11px\] { font-size: min(calc(11px * var(--susut)), calc(3.4vw / var(--skala-teks))); white-space: nowrap; }
+  .batas-teks .kolom-jadwal.text-sm { font-size: min(calc(0.875rem * var(--susut)), calc(4.4vw / var(--skala-teks))); }
+
   /* Arabic Text Styling */
   .font-arabic {
     font-family: 'LPMQ Isep Misbah', 'Amiri', serif;
     direction: rtl;
     text-align: right;
     line-height: 2.5;
+  }
+
+  /* Daftar ayat: tampilan diatur dari <ol> supaya mengganti ukuran huruf atau menyembunyikan
+     Latin/terjemahan tidak perlu merender ulang ratusan baris (lihat AyahList.tsx) */
+  .ayat-list > li {
+    /* Tinggi header halaman baca + bar status HP */
+    scroll-margin-top: calc(160px + var(--status-bar-h));
+  }
+
+  .ayat-list .ayat-arab {
+    font-size: var(--ayat-size, 32px);
+    font-family: var(--ayat-font, 'LPMQ Isep Misbah', 'Amiri', serif);
+    line-height: 2.5;
+    padding-top: 0.2em;
+  }
+
+  .ayat-list[data-latin="off"] .ayat-latin,
+  .ayat-list[data-arti="off"] .ayat-arti {
+    display: none;
   }
 
   /* Responsive Container */

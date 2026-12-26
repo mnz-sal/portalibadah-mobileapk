@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Capacitor } from "@capacitor/core";
+import { semuaBerkas } from "@/lib/penjelasan/data";
 import { BookOpen, BookOpenText, Check, CloudOff, Download, Wifi } from "lucide-react";
 
 type Source = "surah" | "mushaf";
@@ -9,13 +11,16 @@ type Progress = { done: number; total: number; failed: number; finished: boolean
 // Hitung isi simpanan: surah (halaman /quran/N) dan halaman mushaf
 async function countSaved() {
     if (typeof caches === "undefined") return { surah: 0, mushaf: 0 };
+    // Di APK teks 114 surah sudah ikut terpasang bersama aplikasi, tidak perlu diunduh
+    const bundled = Capacitor.isNativePlatform();
     const pageKeys = await (await caches.open("pages-v1")).keys();
-    const surah = new Set(
-        pageKeys.map((r) => new URL(r.url).pathname.match(/^\/quran\/(\d+)(\.html)?$/)?.[1]).filter(Boolean)
-    ).size;
+    const halaman = new Set(pageKeys.map((r) => new URL(r.url).pathname.match(/^\/quran\/(\d+)(\.html)?$/)?.[1]).filter(Boolean));
+    const penjelasan = new Set((await (await caches.open("penjelasan-v1")).keys()).map((r) => new URL(r.url).pathname));
+    // Terhitung tersimpan bila teks surah dan penjelasannya sama-sama ada
+    const surah = [...halaman].filter((n) => penjelasan.has(`/data/penjelasan/s/${n}.json`)).length;
     const mushafAll = (await (await caches.open("mushaf-all-v1")).keys()).length;
     const mushafRecent = (await (await caches.open("mushaf-pages-v1")).keys()).length;
-    return { surah, mushaf: Math.min(604, mushafAll + mushafRecent) };
+    return { surah: bundled ? 114 : surah, mushaf: Math.min(604, mushafAll + mushafRecent) };
 }
 
 /**
@@ -60,12 +65,12 @@ export default function OfflineSettings() {
 
     const start = async (source: Source) => {
         const reg = await navigator.serviceWorker.ready;
-        setProgress((p) => ({ ...p, [source]: { done: 0, total: source === "surah" ? 228 : 604, failed: 0, finished: false } }));
-        reg.active?.postMessage({ type: source === "surah" ? "download-surahs" : "download-mushaf" });
+        setProgress((p) => ({ ...p, [source]: { done: 0, total: source === "surah" ? 228 + semuaBerkas().length : 604, failed: 0, finished: false } }));
+        reg.active?.postMessage(source === "surah" ? { type: "download-surahs", penjelasan: semuaBerkas() } : { type: "download-mushaf" });
     };
 
     const items: { source: Source; icon: typeof BookOpen; title: string; size: string; count: number; max: number }[] = [
-        { source: "surah", icon: BookOpenText, title: "Simpan 114 surah (per ayat)", size: "Unduhan sekitar 5 MB", count: saved.surah, max: 114 },
+        { source: "surah", icon: BookOpenText, title: "Simpan 114 surah dan penjelasannya", size: "Unduhan sekitar 10 MB", count: saved.surah, max: 114 },
         { source: "mushaf", icon: BookOpen, title: "Simpan 604 halaman mushaf", size: "Unduhan sekitar 50 MB, sebaiknya pakai Wi-Fi", count: saved.mushaf, max: 604 },
     ];
 

@@ -448,7 +448,7 @@ export default function SholatClient({ initialCities }: SholatClientProps) {
         <div className="container-app max-w-2xl pt-3 pb-8 space-y-3">
             {/* Judul + lokasi */}
             <header>
-                <div className="flex items-baseline justify-between gap-3">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <h1 className="text-xl font-bold text-slate-900">Jadwal Sholat</h1>
                     <p className="text-xs text-slate-500 truncate">{mounted ? (prayerTimes?.tanggal || formatDate(new Date())) : "\u00A0"}</p>
                 </div>
@@ -463,12 +463,12 @@ export default function SholatClient({ initialCities }: SholatClientProps) {
             </header>
 
             {/* Sholat berikutnya */}
-            <section data-theme="light" className="rounded-2xl bg-gradient-sholat px-4 py-3">
+            <section data-theme="light" className="batas-teks rounded-2xl bg-gradient-sholat px-4 py-3">
                 {countdown && !loading ? (
-                    <div className="flex items-end justify-between gap-3">
-                        <div className="min-w-0">
+                    <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+                        <div>
                             <p className="text-xs text-white/60">Menuju</p>
-                            <p className="text-xl font-bold text-white leading-tight">{countdown.name}</p>
+                            <p className="text-xl font-bold text-white leading-tight whitespace-nowrap">{countdown.name}</p>
                             <p className="text-sm text-white/70">{countdown.time} WIB</p>
                         </div>
                         <p className="font-mono text-2xl font-bold text-emerald-200 tabular-nums" aria-label="Hitung mundur">
@@ -521,12 +521,14 @@ export default function SholatClient({ initialCities }: SholatClientProps) {
                             return (
                                 <li
                                     key={prayer.key}
-                                    className={`h-11 pl-4 pr-1.5 flex items-center gap-3 ${isNext ? "bg-emerald-500/10" : ""}`}
+                                    className={`min-h-11 pl-4 pr-1.5 flex items-center gap-3 ${isNext ? "bg-emerald-500/10" : ""}`}
                                 >
                                     <Icon className={`w-5 h-5 shrink-0 ${isNext || isCurrent ? "text-emerald-600" : "text-slate-400"}`} />
-                                    <span className={`font-medium ${isNext ? "text-slate-900" : "text-slate-700"}`}>{prayer.name}</span>
-                                    {isNext && <span className="text-[11px] font-semibold text-emerald-600">Berikutnya</span>}
-                                    {isCurrent && !isNext && <span className="text-[11px] font-semibold text-slate-500">Sekarang</span>}
+                                    <span className="min-w-0 flex flex-wrap items-baseline gap-x-3">
+                                        <span className={`font-medium ${isNext ? "text-slate-900" : "text-slate-700"}`}>{prayer.name}</span>
+                                        {isNext && <span className="text-[11px] font-semibold text-emerald-600">Berikutnya</span>}
+                                        {isCurrent && !isNext && <span className="text-[11px] font-semibold text-slate-500">Sekarang</span>}
+                                    </span>
                                     <span className={`ml-auto text-base tabular-nums ${isNext ? "font-bold text-slate-900" : "font-semibold text-slate-800"}`}>
                                         {prayerTimes[prayer.key]}
                                     </span>
@@ -677,10 +679,10 @@ export default function SholatClient({ initialCities }: SholatClientProps) {
                             />
 
                             <div className="grid grid-cols-2 gap-2">
-                                <button type="button" onClick={close} className="h-11 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">
+                                <button type="button" onClick={close} className="min-h-11 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600">
                                     Batal
                                 </button>
-                                <button type="submit" disabled={!name.trim() || !time} className="h-11 rounded-xl bg-emerald-500 text-white text-sm font-semibold disabled:opacity-40">
+                                <button type="submit" disabled={!name.trim() || !time} className="min-h-11 rounded-xl bg-emerald-500 text-white text-sm font-semibold disabled:opacity-40">
                                     Simpan
                                 </button>
                             </div>

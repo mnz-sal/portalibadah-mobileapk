@@ -47,3 +47,6 @@ bundle.zip
 # Capgo keys (no longer used)
 .capgo_key*
 .capgo
+
+# Sumber mentah untuk scripts/penjelasan (diunduh ulang dengan unduh.mjs)
+/.sumber-penjelasan/

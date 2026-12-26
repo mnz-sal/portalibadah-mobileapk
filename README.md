@@ -33,32 +33,55 @@ Aplikasi Portal Ibadah versi mobile (Android) yang dibangun menggunakan Next.js 
   - Tampilan tombol lebih konsisten dan modern.
 - **Performance**: Optimasi prefetching gambar halaman tetangga (+/- 2 halaman).
 
-## Tech Stack
-- **Framework**: Next.js 14+ (App Router)
-- **Mobile Runtime**: Capacitor 5+
-- **Styling**: Tailwind CSS
-- **Icons**: Lucide React
-- **Data**: eQuran.id, MyQuran API
+### Versi 1.7.0
+- **Penjelasan ayat**: per ayat, beberapa ayat, atau satu surah, dengan sebab turun, pendapat ulama, pendapat lemah sebagai peringatan, dan konteks ayat yang sering disalahpahami.
+- **Cari materi dakwah**: 116 topik berisi rangkaian ayat, hadits, pendapat ulama, saran, dan kritik. Bisa dicari dengan bahasa sehari-hari, tanpa internet.
+- **Asisten AI opsional**: berjalan di HP, diunduh di latar belakang hanya kalau diizinkan pengguna.
+- **Notifikasi versi baru** dan ringkasan perubahannya.
+- **Performa dan tampilan**: surah panjang lebih lancar, tampilan rapi di HP kecil sampai tablet dan saat teks diperbesar.
 
-## Getting Started
+Riwayat versi lengkap ada di halaman Dokumentasi di dalam aplikasi.
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
+## Teknologi
+- **Framework**: Next.js 16 (static export), React 19, Tailwind CSS 3
+- **Android**: Capacitor 8
+- **Pencarian**: indeks BM25 di perangkat (`src/lib/penjelasan`)
+- **Asisten AI**: Gemma 4 E2B lewat llama.cpp, dijalankan sebagai proses terpisah (`AiLokalPlugin.java`)
+- **Data**: lihat `UNDUHAN.md`
 
-2. Run development server:
-   ```bash
-   npm run dev
-   ```
+## Data penjelasan
+Sumber mentah tidak ikut di-commit. Hasil jadinya ada di `public/data/penjelasan`.
 
-3. Build & Sync to Android:
-   ```bash
-   npm run build
-   npx cap sync android
-   ```
+```bash
+node scripts/penjelasan/unduh.mjs   # mengunduh sumber ke .sumber-penjelasan
+node scripts/penjelasan/susun.mjs   # memeriksa semua rujukan, lalu menyusun data dan indeks
+```
 
-4. Open in Android Studio:
-   ```bash
-   npx cap open android
-   ```
+`susun.mjs` berhenti dengan pesan kalau ada ayat, hadits, atau kalimat tafsir yang rujukannya tidak ditemukan.
+
+| Berkas | Isi |
+|---|---|
+| `scripts/penjelasan/topik-*.mjs` | Topik: inti, rantai ayat, pendapat ulama, saran, kritik |
+| `scripts/penjelasan/kata-tambahan.mjs` | Kata sehari-hari per topik |
+| `scripts/penjelasan/konteks.mjs` | Konteks ayat yang sering disalahpahami |
+| `scripts/penjelasan/hadits.mjs` | Hadits per topik |
+
+## Asisten AI
+- Model diunduh lewat pengunduh sistem Android, lalu diperiksa ukuran dan SHA-256-nya sebelum dipakai.
+- Mesin hanya menerima sambungan dari HP itu sendiri dengan kunci acak, dan berhenti setelah tiga menit tidak dipakai.
+- AI tidak menulis ayat atau hadits. Pertanyaan hukum, ayat yang sering disalahpahami, dan keadaan genting dijawab langsung dari sumber (`src/lib/ai/bahan.ts`).
+- Butuh Android arm64 dengan RAM 6 GB atau lebih.
+
+## Menjalankan
+```bash
+npm install
+npm run dev                  # versi web
+npm run build                # hasil statis di out/
+npx cap sync android
+cd android && ./gradlew assembleRelease
+```
+
+## Rilis
+1. Naikkan versi di `package.json` dan `android/app/build.gradle`, lalu perbarui `src/lib/version.ts` dan riwayat di halaman Dokumentasi.
+2. Buat rilis GitHub dengan berkas bernama tepat `PortalIbadah.apk`.
+3. Baru setelah itu ubah `update.json`, karena berkas ini yang memicu pemberitahuan ke pengguna.

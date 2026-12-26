@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -11,8 +11,6 @@ import {
     Play,
     Pause,
     Bookmark,
-    Copy,
-    Share2,
     SlidersHorizontal,
     Sun,
     Moon,
@@ -23,8 +21,8 @@ import {
     Check,
     X,
     CornerDownRight,
-    BookOpenText,
     Loader2,
+    BookOpenText,
 } from "lucide-react";
 import { Share } from "@capacitor/share";
 import { SurahDetail, getPageOfVerse } from "@/lib/api";
@@ -32,7 +30,7 @@ import { setReadMode } from "@/lib/quran-data";
 import { applyStatusBar, getAppTheme, AppTheme } from "@/lib/theme";
 import AyahInsightSheet, { InsightAyah } from "@/components/AyahInsightSheet";
 import { useAudio } from "@/contexts/AudioContext";
-import AyahNumber from "@/components/AyahNumber";
+import AyahList, { AyahActions, AyahListHandle } from "./AyahList";
 
 interface SurahDetailClientProps {
     surah: SurahDetail;
@@ -97,9 +95,10 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
     const [jumpValue, setJumpValue] = useState("");
     const [showScrollTop, setShowScrollTop] = useState(false);
     const [toast, setToast] = useState<string | null>(null);
-    const [insight, setInsight] = useState<InsightAyah | null>(null);
+    const [insight, setInsight] = useState<(InsightAyah & { tab?: "surah" }) | null>(null);
     const [switchingMode, setSwitchingMode] = useState(false);
     const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const listRef = useRef<AyahListHandle>(null);
 
     const showToast = (msg: string) => {
         setToast(msg);
@@ -257,7 +256,7 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
     // Ayat yang sedang diputar ikut di-scroll agar mudah diikuti
     useEffect(() => {
         if (playingAyat && isPlaying) {
-            document.getElementById(`ayat-${playingAyat}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            listRef.current?.scrollToAyat(playingAyat, { block: "center" });
         }
     }, [playingAyat, isPlaying]);
 
@@ -324,10 +323,7 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
     };
 
     // ---- Navigasi ayat ----
-    const scrollToAyat = (n: number, smooth = true) => {
-        const el = document.getElementById(`ayat-${n}`);
-        if (el) el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-    };
+    const scrollToAyat = (n: number, smooth = true) => listRef.current?.scrollToAyat(n, { smooth });
 
     const handleJump = (e: React.FormEvent) => {
         e.preventDefault();
@@ -347,27 +343,12 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
         const target = match ? Number(match[1]) : null;
         const t = setTimeout(() => {
             if (target) scrollToAyat(target, false);
-            else window.scrollTo(0, 0);
+            else window.scrollTo({ top: 0, behavior: "instant" });
         }, 50);
         return () => clearTimeout(t);
     }, [surah.nomor]);
 
-    // Lacak ayat teratas yang terlihat -> simpan otomatis sebagai "terakhir dibaca"
-    useEffect(() => {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                const visible = entries
-                    .filter((e) => e.isIntersecting)
-                    .map((e) => Number((e.target as HTMLElement).dataset.ayat))
-                    .sort((a, b) => a - b);
-                if (visible.length) setCurrentAyat(visible[0]);
-            },
-            { rootMargin: "-160px 0px -55% 0px" }
-        );
-        document.querySelectorAll('[data-ayat]').forEach((el) => observer.observe(el));
-        return () => observer.disconnect();
-    }, [surah.nomor]);
-
+    // Ayat teratas yang terlihat dilaporkan AyahList -> disimpan otomatis sebagai "terakhir dibaca"
     useEffect(() => {
         const t = setTimeout(() => {
             const a = surah.ayat.find((x) => x.nomorAyat === currentAyat);
@@ -404,6 +385,19 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
         if (a) setInsight({ surah: surah.nomor, surahName: surah.namaLatin, ayat: n, arab: a.teksArab, arti: a.teksIndonesia });
     };
 
+    // Aksi per ayat dengan identitas tetap, supaya baris ayat tidak ikut dirender ulang
+    const latestActions = useRef<AyahActions | null>(null);
+    useEffect(() => {
+        latestActions.current = { tafsir: openTafsir, play: playFromAyat, bookmark: toggleBookmark, copy: copyAyat, share: shareAyat };
+    });
+    const actions = useMemo<AyahActions>(() => ({
+        tafsir: (n) => latestActions.current?.tafsir(n),
+        play: (n) => latestActions.current?.play(n),
+        bookmark: (n) => latestActions.current?.bookmark(n),
+        copy: (n) => latestActions.current?.copy(n),
+        share: (n) => latestActions.current?.share(n),
+    }), []);
+
     const arabFamily = ARAB_FONTS.find((f) => f.id === arabFont)?.family;
 
     // Bar status mengikuti tema bacaan; kembali ke tema aplikasi saat keluar dari halaman baca
@@ -419,7 +413,7 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
     return (
         <div data-theme={dataTheme} className="min-h-screen bg-white text-slate-900 transition-colors duration-300">
             {/* Header tetap: kembali, judul, audio, bookmark, pengaturan */}
-            <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-lg border-b border-slate-200" style={{ paddingTop: "var(--status-bar-h)" }}>
+            <header className="batas-teks sticky top-0 z-30 bg-white border-b border-slate-200" style={{ paddingTop: "var(--status-bar-h)" }}>
                 <div className="container-app max-w-3xl h-14 flex items-center gap-1">
                     <Link href="/quran" aria-label="Kembali ke daftar surah" className={`${iconBtn} -ml-2 text-slate-700`}>
                         <ArrowLeft className="w-5 h-5" />
@@ -453,13 +447,13 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
                 {/* Pilihan mode baca */}
                 <div className="container-app max-w-3xl pb-2">
                     <div role="tablist" aria-label="Mode baca" className="grid grid-cols-2 p-1 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium">
-                        <button role="tab" aria-selected className="h-8 rounded-lg bg-emerald-500 text-white">Per Ayat</button>
+                        <button role="tab" aria-selected className="min-h-8 px-1 rounded-lg bg-emerald-500 text-white">Per Ayat</button>
                         <button
                             role="tab"
                             aria-selected={false}
                             onClick={switchToPageMode}
                             disabled={switchingMode}
-                            className="h-8 rounded-lg text-slate-600 flex items-center justify-center gap-1.5"
+                            className="min-h-8 px-1 rounded-lg text-slate-600 flex items-center justify-center gap-1.5"
                         >
                             {switchingMode && <Loader2 className="w-4 h-4 animate-spin" />}
                             Per Halaman
@@ -491,6 +485,13 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
                         <p className="text-xs font-medium text-emerald-600">Surah ke-{surah.nomor}</p>
                         <p className="text-slate-700">{surah.arti}</p>
                         <p className="text-xs text-slate-500 mt-0.5">{surah.tempatTurun} &middot; {surah.jumlahAyat} ayat</p>
+                        <button
+                            onClick={() => setInsight({ surah: surah.nomor, surahName: surah.namaLatin, ayat: 1, tab: "surah" })}
+                            className="mt-2 min-h-8 flex items-center gap-1.5 text-left text-sm font-semibold text-emerald-600"
+                        >
+                            <BookOpenText className="w-4 h-4" />
+                            Penjelasan surah
+                        </button>
                     </div>
                     <p className="font-arabic text-4xl text-slate-900 shrink-0" lang="ar">{surah.nama}</p>
                 </section>
@@ -503,73 +504,22 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
                 )}
 
                 {/* Daftar ayat */}
-                <ol className="divide-y divide-slate-200">
-                    {surah.ayat.map((verse) => {
-                        const n = verse.nomorAyat;
-                        const isActive = playingAyat === n;
-                        const isMarked = bookmarkedAyat.has(n);
-                        return (
-                            <li
-                                key={n}
-                                id={`ayat-${n}`}
-                                data-ayat={n}
-                                className={`scroll-mt-40 py-5 transition-colors ${isActive ? 'bg-emerald-500/10 -mx-4 px-4 rounded-2xl border-y-0' : ''}`}
-                            >
-                                {/* Nomor + aksi: selalu terlihat */}
-                                <div className="flex items-center gap-1 mb-4">
-                                    <AyahNumber number={n} size={38} className={isActive ? 'text-emerald-500' : ''} />
-                                    <button
-                                        onClick={() => openTafsir(n)}
-                                        aria-label={`Tafsir ayat ${n}`}
-                                        className="ml-2 mr-auto h-8 px-3 flex items-center gap-1.5 rounded-full border border-emerald-500/40 text-emerald-600 text-xs font-semibold active:bg-emerald-500/10"
-                                    >
-                                        <BookOpenText className="w-4 h-4" />
-                                        Tafsir
-                                    </button>
-                                    <button
-                                        onClick={() => playFromAyat(n)}
-                                        aria-label={isActive && isPlaying ? `Jeda ayat ${n}` : `Putar dari ayat ${n}`}
-                                        className={`${iconBtn} ${isActive ? 'text-emerald-500' : ''}`}
-                                    >
-                                        {isActive && isPlaying ? <Pause className="w-[18px] h-[18px] fill-current" /> : <Play className="w-[18px] h-[18px]" />}
-                                    </button>
-                                    <button
-                                        onClick={() => toggleBookmark(n)}
-                                        aria-label={isMarked ? `Hapus bookmark ayat ${n}` : `Bookmark ayat ${n}`}
-                                        aria-pressed={isMarked}
-                                        className={`${iconBtn} ${isMarked ? 'text-emerald-500' : ''}`}
-                                    >
-                                        <Bookmark className={`w-[18px] h-[18px] ${isMarked ? 'fill-current' : ''}`} />
-                                    </button>
-                                    <button onClick={() => copyAyat(n)} aria-label={`Salin ayat ${n}`} className={iconBtn}>
-                                        <Copy className="w-[18px] h-[18px]" />
-                                    </button>
-                                    <button onClick={() => shareAyat(n)} aria-label={`Bagikan ayat ${n}`} className={iconBtn}>
-                                        <Share2 className="w-[18px] h-[18px]" />
-                                    </button>
-                                </div>
-
-                                <p
-                                    className="font-arabic text-right text-slate-900"
-                                    style={{ fontSize: arabSize, lineHeight: 2.5, paddingTop: "0.2em", fontFamily: arabFamily }}
-                                    lang="ar"
-                                >
-                                    {verse.teksArab}
-                                </p>
-
-                                {showLatin && (
-                                    <p className="mt-3 text-sm italic text-emerald-700 leading-relaxed">{verse.teksLatin}</p>
-                                )}
-                                {showTranslation && (
-                                    <p className="mt-2 text-slate-700 leading-relaxed">{verse.teksIndonesia}</p>
-                                )}
-                            </li>
-                        );
-                    })}
-                </ol>
+                <AyahList
+                    ref={listRef}
+                    ayat={surah.ayat}
+                    playingAyat={playingAyat}
+                    isPlaying={isPlaying}
+                    bookmarked={bookmarkedAyat}
+                    arabSize={arabSize}
+                    arabFamily={arabFamily}
+                    showLatin={showLatin}
+                    showTranslation={showTranslation}
+                    actions={actions}
+                    onCurrentChange={setCurrentAyat}
+                />
 
                 {/* Surah sebelumnya / berikutnya */}
-                <nav aria-label="Surah lain" className="grid grid-cols-2 gap-3 pt-6">
+                <nav aria-label="Surah lain" className="grid gap-3 pt-6" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, calc(130px * var(--skala-teks))), 1fr))" }}>
                     {/* Kiri = selanjutnya, kanan = sebelumnya (arah baca mushaf) */}
                     {surah.suratSelanjutnya ? (
                         <Link
@@ -771,7 +721,7 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
                 </div>
             )}
 
-            {insight && <AyahInsightSheet ayah={insight} onClose={() => setInsight(null)} />}
+            {insight && <AyahInsightSheet ayah={insight} tabAwal={insight.tab} onClose={() => setInsight(null)} />}
 
             {toast && (
                 <div

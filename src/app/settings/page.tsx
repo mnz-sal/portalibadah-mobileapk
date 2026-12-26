@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { ArrowLeft, Camera, Image, BellRing, Smartphone, Trash2, ChevronRight, ChevronDown, Moon, Sun, BookOpen, Info, Check, HandHeart } from "lucide-react";
 import { APP_THEMES, AppTheme, applyAppTheme, getAppTheme } from "@/lib/theme";
 import OfflineSettings from "@/components/OfflineSettings";
+import PengaturanAi from "@/components/AsistenAi";
 import { APP_VERSION, APK_DOWNLOAD_URL } from "@/lib/version";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -245,6 +246,8 @@ export default function SettingsPage() {
                 </section>
 
                 {/* Offline: simpan Al-Qur'an ke perangkat */}
+                <PengaturanAi />
+
                 <OfflineSettings />
 
                 {/* 4. Tentang & unduhan (sebelumnya ada di menu samping) */}

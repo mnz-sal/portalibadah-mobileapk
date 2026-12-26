@@ -208,7 +208,7 @@ export default function HomePage() {
   return (
     <div className="container-app max-w-2xl pt-5 pb-8 space-y-5">
       {/* Salam */}
-      <header>
+      <header className="batas-teks">
         <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Assalamu&apos;alaikum</h1>
         <p className="text-sm text-slate-500 mt-0.5">Semoga hari ini penuh berkah</p>
       </header>
@@ -238,7 +238,7 @@ export default function HomePage() {
           </>
         )}
 
-        <div className="relative p-5">
+        <div className="batas-teks relative p-5">
           <div className="flex items-center justify-between gap-3">
             <Link href="/sholat" className="flex items-center gap-1.5 text-sm text-white/80 min-w-0">
               <MapPin className="w-4 h-4 shrink-0" />
@@ -249,7 +249,7 @@ export default function HomePage() {
               onClick={handleAlarmToggle}
               aria-pressed={allAlarmsOn}
               aria-label={allAlarmsOn ? "Matikan semua alarm sholat" : "Nyalakan semua alarm sholat"}
-              className="flex items-center gap-2 h-9 pl-3 pr-3.5 rounded-full bg-black/25 text-white text-xs font-semibold shrink-0 backdrop-blur-sm"
+              className="flex items-center gap-2 min-h-9 pl-3 pr-3.5 rounded-full bg-black/25 text-white text-xs font-semibold shrink-0"
             >
               {/* Lampu neon: hijau menyala saat alarm aktif */}
               <span
@@ -290,10 +290,10 @@ export default function HomePage() {
                   return (
                     <div
                       key={p.name}
-                      className={`rounded-xl py-1.5 text-center backdrop-blur-sm ${isNext ? 'bg-emerald-200 text-emerald-950' : 'bg-black/20 text-white'}`}
+                      className={`rounded-xl py-1.5 text-center ${isNext ? 'bg-emerald-200 text-emerald-950' : 'bg-black/20 text-white'}`}
                     >
-                      <p className={`text-[11px] ${isNext ? 'font-semibold' : 'opacity-70'}`}>{p.name}</p>
-                      <p className="text-sm font-semibold tabular-nums">{p.time}</p>
+                      <p className={`kolom-jadwal text-[11px] ${isNext ? 'font-semibold' : 'opacity-70'}`}>{p.name}</p>
+                      <p className="kolom-jadwal text-sm font-semibold tabular-nums">{p.time}</p>
                     </div>
                   );
                 })}
@@ -313,7 +313,7 @@ export default function HomePage() {
       {/* Tombol utama: baca Al-Qur'an */}
       <Link
         href={lastRead ? (lastRead.type === 'page' ? `/quran/page/${lastRead.id}` : ayatHref) : "/quran"}
-        className="flex items-center gap-3 h-16 px-5 rounded-2xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition-transform"
+        className="flex items-center gap-3 min-h-16 py-2.5 px-5 rounded-2xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition-transform"
       >
         <BookOpen className="w-6 h-6 shrink-0" />
         <div className="flex-1 min-w-0">

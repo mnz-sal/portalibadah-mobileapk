@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import { memo, useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from "react";
+import { flushSync } from "react-dom";
 import { TransformWrapper, TransformComponent, ReactZoomPanPinchContentRef } from "react-zoom-pan-pinch";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -84,10 +85,9 @@ const surahName = (id: number) => QURAN_CHAPTERS.find((c) => c.id === id)?.name_
  * Satu halaman mushaf. Elemen ini tetap hidup selama halamannya ada di jendela 5 halaman,
  * sehingga saat dibalik gambar hanya digeser, tidak dimuat atau di-decode ulang.
  */
-function MushafSlide({
+const MushafSlide = memo(function MushafSlide({
     page,
     offset,
-    swipeOffset,
     animate,
     imageStyle,
     enabled,
@@ -98,7 +98,6 @@ function MushafSlide({
 }: {
     page: number;
     offset: number;
-    swipeOffset: number;
     animate: boolean;
     imageStyle: React.CSSProperties;
     // Halaman tetangga baru diunduh setelah halaman aktif tampil
@@ -150,7 +149,8 @@ function MushafSlide({
             aria-hidden={!isCurrent}
             style={{
                 // Kiri = halaman berikutnya (arah baca mushaf kanan ke kiri)
-                transform: `translateX(calc(${-offset * 100}% + ${swipeOffset}px))`,
+                // --drag = geseran jari, diisi langsung oleh setDrag tanpa render ulang
+                transform: `translateX(calc(${-offset * 100}% + var(--drag, 0px)))`,
                 transition: animate ? "transform 0.26s ease-out" : "none",
                 visibility: Math.abs(offset) > 1 ? "hidden" : "visible",
             }}
@@ -196,7 +196,7 @@ function MushafSlide({
             </TransformWrapper>
         </div>
     );
-}
+});
 
 export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
     const router = useRouter();
@@ -221,7 +221,6 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
     const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     // Swipe
-    const [swipeOffset, setSwipeOffset] = useState(0);
     const [isSwiping, setIsSwiping] = useState(false);
     const [isResetting, setIsResetting] = useState(false);
     const touchStartX = useRef<number | null>(null);
@@ -229,6 +228,7 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
     const touchEndX = useRef<number | null>(null);
     const horizontal = useRef<boolean | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
+    const setDrag = (px: number) => containerRef.current?.style.setProperty("--drag", `${px}px`);
     const currentPageRef = useRef(initialPage);
 
     const { playQueue, pause, toggle, stop, isPlaying, currentTrack, playbackMode, setPlaybackMode } = useAudio();
@@ -451,9 +451,12 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
     const pendingTurn = useRef<{ timer: ReturnType<typeof setTimeout>; dir: 1 | -1 } | null>(null);
     const finishTurn = (dir: 1 | -1) => {
         pendingTurn.current = null;
-        setIsResetting(true);
-        setCurrentPage((p) => Math.min(TOTAL_PAGES, Math.max(1, p + dir)));
-        setSwipeOffset(0);
+        // Halaman baru dan posisi geser harus berganti di frame yang sama agar tidak berkedip
+        flushSync(() => {
+            setIsResetting(true);
+            setCurrentPage((p) => Math.min(TOTAL_PAGES, Math.max(1, p + dir)));
+        });
+        setDrag(0);
         setTimeout(() => setIsResetting(false), 50);
     };
     useEffect(() => () => {
@@ -484,7 +487,7 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
         if (horizontal.current) {
             // Tahan di ujung mushaf
             const blocked = (dx > 0 && currentPage >= TOTAL_PAGES) || (dx < 0 && currentPage <= 1);
-            setSwipeOffset(blocked ? dx * 0.2 : dx);
+            setDrag(blocked ? dx * 0.2 : dx);
         }
     };
 
@@ -494,19 +497,19 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
         const end = touchEndX.current;
         touchStartX.current = touchStartY.current = touchEndX.current = null;
         if (!horizontal.current || start === null || end === null) {
-            setSwipeOffset(0);
+            setDrag(0);
             return;
         }
         const dx = end - start;
         const width = containerRef.current?.offsetWidth || 360;
         const threshold = width * 0.22;
         const turn = (dir: 1 | -1) => {
-            setSwipeOffset(dir === 1 ? width : -width);
+            setDrag(dir === 1 ? width : -width);
             pendingTurn.current = { dir, timer: setTimeout(() => finishTurn(dir), 260) };
         };
         if (dx > threshold && currentPage < TOTAL_PAGES) turn(1);
         else if (dx < -threshold && currentPage > 1) turn(-1);
-        else setSwipeOffset(0);
+        else setDrag(0);
     };
 
     const dataTheme = READER_THEMES.find((t) => t.id === theme)?.dataTheme ?? "sepia";
@@ -517,8 +520,10 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
     }, [dataTheme]);
     useEffect(() => () => applyStatusBar(getAppTheme()), []);
     // Gambar mushaf berlatar terang: dibalik warnanya di tema gelap, dibaurkan di sepia
-    const imageFilter =
-        theme === "dark" ? { filter: "invert(0.9) hue-rotate(180deg) brightness(0.95)" } : theme === "yellow" ? { mixBlendMode: "multiply" as const } : {};
+    const imageFilter = useMemo<React.CSSProperties>(
+        () => (theme === "dark" ? { filter: "invert(0.9) hue-rotate(180deg) brightness(0.95)" } : theme === "yellow" ? { mixBlendMode: "multiply" } : {}),
+        [theme]
+    );
 
     const windowPages: number[] = [];
     for (let p = currentPage - WINDOW; p <= currentPage + WINDOW; p++) if (p >= 1 && p <= TOTAL_PAGES) windowPages.push(p);
@@ -533,7 +538,7 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
         >
             {/* ===== Bar atas ===== */}
             <header
-                className={`absolute inset-x-0 top-0 z-20 bg-white/95 backdrop-blur-lg border-b border-slate-200 transition-opacity duration-700 ${chromeVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+                className={`batas-teks absolute inset-x-0 top-0 z-20 bg-white border-b border-slate-200 transition-opacity duration-700 ${chromeVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
                 style={{ paddingTop: "var(--status-bar-h)" }}
             >
                 <div className="flex items-center gap-1 h-14 px-2 max-w-3xl mx-auto">
@@ -574,12 +579,12 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
                             aria-selected={false}
                             onClick={switchToAyatMode}
                             disabled={switchingMode}
-                            className="h-8 rounded-lg text-slate-600 flex items-center justify-center gap-1.5"
+                            className="min-h-8 px-1 rounded-lg text-slate-600 flex items-center justify-center gap-1.5"
                         >
                             {switchingMode && <Loader2 className="w-4 h-4 animate-spin" />}
                             Per Ayat
                         </button>
-                        <button role="tab" aria-selected className="h-8 rounded-lg bg-emerald-500 text-white">Per Halaman</button>
+                        <button role="tab" aria-selected className="min-h-8 px-1 rounded-lg bg-emerald-500 text-white">Per Halaman</button>
                     </div>
                 </div>
             </header>
@@ -613,7 +618,6 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
                             key={p}
                             page={p}
                             offset={p - currentPage}
-                            swipeOffset={swipeOffset}
                             animate={!isSwiping && !isResetting}
                             imageStyle={imageFilter}
                             // Halaman yang sudah termuat tetap dipasang agar tidak dimuat ulang saat bolak-balik
@@ -629,7 +633,7 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
 
             {/* ===== Bar bawah: hanya slider halaman ===== */}
             <footer
-                className={`absolute inset-x-0 bottom-0 z-20 bg-white/95 backdrop-blur-lg border-t border-slate-200 transition-opacity duration-700 ${chromeVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+                className={`absolute inset-x-0 bottom-0 z-20 bg-white border-t border-slate-200 transition-opacity duration-700 ${chromeVisible ? "opacity-100" : "opacity-0 pointer-events-none"}`}
                 style={{ paddingBottom: "var(--safe-bottom)" }}
             >
                 <div className="max-w-3xl mx-auto px-4 py-3">
@@ -741,7 +745,7 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
                                                 className="ml-auto h-8 px-3 flex items-center gap-1.5 rounded-full border border-emerald-500/40 text-emerald-600 text-xs font-semibold"
                                             >
                                                 <BookOpenText className="w-4 h-4" />
-                                                Tafsir
+                                                Penjelasan
                                             </button>
                                             <button
                                                 onClick={() => playFromVerse(v.verseKey)}

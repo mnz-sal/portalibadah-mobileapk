@@ -78,11 +78,23 @@ export default function PullToRefresh({ children }: { children: ReactNode }) {
             reset();
         };
         window.addEventListener("touchstart", onStart, { passive: true });
-        window.addEventListener("touchmove", onMove, { passive: false });
+        // Listener touchmove non-passive memaksa browser menunggu JavaScript di setiap guliran,
+        // jadi hanya dipasang selama halaman berada di paling atas.
+        let attached = false;
+        const sync = () => {
+            const atTop = window.scrollY <= 0;
+            if (atTop === attached) return;
+            attached = atTop;
+            if (atTop) window.addEventListener("touchmove", onMove, { passive: false });
+            else window.removeEventListener("touchmove", onMove);
+        };
+        sync();
+        window.addEventListener("scroll", sync, { passive: true });
         window.addEventListener("touchend", onEnd);
         window.addEventListener("touchcancel", onEnd);
         return () => {
             window.removeEventListener("touchstart", onStart);
+            window.removeEventListener("scroll", sync);
             window.removeEventListener("touchmove", onMove);
             window.removeEventListener("touchend", onEnd);
             window.removeEventListener("touchcancel", onEnd);

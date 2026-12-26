@@ -40,8 +40,8 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Portal Ibadah", statusBarStyle: "default" },
   icons: {
-    icon: "/logo.png",
-    apple: "/logo.png",
+    icon: "/images/logo-512.png",
+    apple: "/images/logo-512.png",
   },
 };
 
@@ -58,7 +58,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" data-theme="dark" suppressHydrationWarning>
+    <html data-scroll-behavior="smooth" lang="id" data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
@@ -72,7 +72,7 @@ export default function RootLayout({
             <NotificationManager />
             <GlobalAudioNavigator />
             <Navbar />
-            <main className="flex-1 w-full pb-[calc(var(--nav-h)+var(--player-h)+var(--safe-bottom))] md:pb-[var(--player-h)]"><PullToRefresh>{children}</PullToRefresh></main>
+            <main className="flex-1 w-full pb-[calc(var(--nav-h)+var(--player-h)+var(--safe-bottom))] lg:pb-[var(--player-h)]"><PullToRefresh>{children}</PullToRefresh></main>
             <Footer />
             <MiniPlayer />
             <BottomNav />

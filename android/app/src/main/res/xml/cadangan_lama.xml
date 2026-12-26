@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Model AI berukuran gigabyte dan bisa diunduh ulang, jadi tidak ikut dicadangkan ke akun Google -->
+<full-backup-content>
+    <exclude domain="external" path="ai/" />
+    <exclude domain="sharedpref" path="ai-lokal.xml" />
+</full-backup-content>

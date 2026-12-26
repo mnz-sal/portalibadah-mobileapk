@@ -4,11 +4,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { BookOpen, Pause, Play, Repeat1, SkipForward, X } from "lucide-react";
-import { useAudio } from "@/contexts/AudioContext";
+import { useAudio, useAudioTime } from "@/contexts/AudioContext";
 import { isReaderRoute } from "@/components/BottomNav";
 
 const MODES = ["once", "autoplay", "repeat"] as const;
 const MODE_LABEL = { once: "Putar sekali", autoplay: "Lanjut otomatis", repeat: "Ulangi" };
+
+function Progress() {
+    const { currentTime, duration } = useAudioTime();
+    const progress = duration > 0 ? Math.min(1, currentTime / duration) : 0;
+    return (
+        <div
+            className="absolute inset-x-0 bottom-0 h-0.5 bg-emerald-500 origin-left transition-transform duration-300"
+            style={{ transform: `scaleX(${progress})` }}
+        />
+    );
+}
 
 /**
  * Pemutar audio global yang menempel di atas navigasi bawah.
@@ -16,7 +27,7 @@ const MODE_LABEL = { once: "Putar sekali", autoplay: "Lanjut otomatis", repeat: 
  */
 export default function MiniPlayer() {
     const pathname = usePathname();
-    const { isPlaying, currentTrack, toggle, stop, playbackMode, setPlaybackMode, currentTime, duration } = useAudio();
+    const { isPlaying, currentTrack, toggle, stop, playbackMode, setPlaybackMode } = useAudio();
     const visible = !!currentTrack && !isReaderRoute(pathname);
 
     useEffect(() => {
@@ -30,7 +41,6 @@ export default function MiniPlayer() {
         : currentTrack.meta?.surahId
             ? `/quran/${currentTrack.meta.surahId}`
             : null;
-    const progress = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
     const nextMode = MODES[(MODES.indexOf(playbackMode) + 1) % MODES.length];
 
     return (
@@ -66,7 +76,7 @@ export default function MiniPlayer() {
                 <button onClick={stop} aria-label="Tutup pemutar" className="p-2.5 rounded-lg text-slate-500">
                     <X className="w-5 h-5" />
                 </button>
-                <div className="absolute left-0 bottom-0 h-0.5 bg-emerald-500 transition-[width] duration-300" style={{ width: `${progress}%` }} />
+                <Progress />
             </div>
         </div>
     );

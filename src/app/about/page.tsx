@@ -7,6 +7,14 @@ export const metadata = {
     title: "Tentang Aplikasi - Portal Ibadah",
 };
 
+const SUMBER = [
+    { nama: "Teks Arab dan terjemahan", asal: "Kementerian Agama RI, lewat equran.id", url: "https://equran.id" },
+    { nama: "Penjelasan mudah", asal: "Tafsir Al-Mukhtasar bahasa Indonesia versi 1.0.0, Tafsir Center for Quranic Studies, lewat QuranEnc.com. Dikutip tanpa diubah.", url: "https://quranenc.com/id/browse/indonesian_mokhtasar" },
+    { nama: "Tafsir, sebab turun, dan pendapat ulama per ayat", asal: "Tafsir Kementerian Agama RI, lewat equran.id dan quran-api (Sutan Nasution)", url: "https://github.com/gadingnst/quran-api" },
+    { nama: "Hadits di penjelasan dan topik", asal: "HadeethEnc.com, ditambah Sahih Bukhari dan Sahih Muslim dari hadith-api. Hanya yang sahih dan hasan.", url: "https://hadeethenc.com/id" },
+    { nama: "Fatwa", asal: "Majelis Ulama Indonesia", url: "https://mui.or.id" },
+];
+
 export default function AboutPage() {
     return (
         <div className="container-app max-w-2xl pt-4 pb-8 space-y-4">
@@ -37,6 +45,25 @@ export default function AboutPage() {
                             <p className="text-sm text-slate-500 leading-relaxed">{item.desc}</p>
                         </li>
                     ))}
+                </ul>
+            </section>
+
+            {/* Sumber isi */}
+            <section className="rounded-2xl border border-slate-100 overflow-hidden">
+                <h2 className="px-4 h-12 flex items-center text-sm font-semibold text-slate-900 border-b border-slate-100">Sumber penjelasan Al-Qur&apos;an</h2>
+                <ul className="divide-y divide-slate-100">
+                    {SUMBER.map((s) => (
+                        <li key={s.nama}>
+                            <a href={s.url} target="_blank" rel="noopener noreferrer" className="block px-4 py-3">
+                                <span className="block font-medium text-slate-900">{s.nama}</span>
+                                <span className="block text-sm text-slate-500 leading-relaxed">{s.asal}</span>
+                            </a>
+                        </li>
+                    ))}
+                    <li className="px-4 py-3">
+                        <p className="font-medium text-slate-900">Disusun aplikasi, belum ditinjau ustaz</p>
+                        <p className="text-sm text-slate-500 leading-relaxed">Ringkasan surah, pilihan dan urutan ayat per topik, kalimat penghubung, ringkasan pendapat ulama, saran, dan kritik.</p>
+                    </li>
                 </ul>
             </section>
 

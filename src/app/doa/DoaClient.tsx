@@ -84,7 +84,7 @@ export default function DoaClient({ initialDoas }: DoaClientProps) {
     return (
         <div className="container-app max-w-2xl pb-8">
             {/* Judul + cari + kategori */}
-            <div className="sticky top-16 lg:top-20 z-20 -mx-4 px-4 pt-4 pb-3 bg-white/95 backdrop-blur-lg border-b border-slate-100">
+            <div className="sticky top-16 lg:top-20 z-20 -mx-4 px-4 pt-4 pb-3 bg-white border-b border-slate-100">
                 <h1 className="text-xl font-bold text-slate-900 mb-3">Doa Harian</h1>
                 <label className="flex items-center gap-2 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-emerald-500 transition-colors">
                     <Search className="w-[18px] h-[18px] text-slate-400 shrink-0" />
@@ -116,7 +116,7 @@ export default function DoaClient({ initialDoas }: DoaClientProps) {
                                     setExpandedId(null);
                                     window.scrollTo({ top: 0 });
                                 }}
-                                className={`shrink-0 h-8 px-3.5 rounded-full text-sm whitespace-nowrap border transition-colors ${active ? "bg-emerald-500 border-emerald-500 text-white font-semibold" : "border-slate-200 text-slate-600"}`}
+                                className={`shrink-0 min-h-8 px-3.5 rounded-full text-sm whitespace-nowrap border transition-colors ${active ? "bg-emerald-500 border-emerald-500 text-white font-semibold" : "border-slate-200 text-slate-600"}`}
                             >
                                 {label}
                             </button>
@@ -166,11 +166,11 @@ export default function DoaClient({ initialDoas }: DoaClientProps) {
                                         <p className="mt-3 text-xs text-slate-500 leading-relaxed whitespace-pre-line">{d.sumber}</p>
                                     )}
                                     <div className="flex items-center gap-1 mt-3 -ml-2">
-                                        <button onClick={() => copyDoa(d)} className="flex items-center gap-1.5 h-9 px-2 text-sm text-slate-600">
+                                        <button onClick={() => copyDoa(d)} className="flex items-center gap-1.5 min-h-9 px-2 text-sm text-slate-600">
                                             <Copy className="w-4 h-4" />
                                             Salin
                                         </button>
-                                        <button onClick={() => shareDoa(d)} className="flex items-center gap-1.5 h-9 px-2 text-sm text-slate-600">
+                                        <button onClick={() => shareDoa(d)} className="flex items-center gap-1.5 min-h-9 px-2 text-sm text-slate-600">
                                             <Share2 className="w-4 h-4" />
                                             Bagikan
                                         </button>

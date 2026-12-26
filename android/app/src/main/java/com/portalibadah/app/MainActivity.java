@@ -25,7 +25,9 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(AiLokalPlugin.class);
         super.onCreate(savedInstanceState);
+        CekPembaruan.jadwalkan(this);
         // Android 15 ke atas sudah edge-to-edge dan diurus plugin SystemBars bawaan Capacitor.
         // Di Android 14 ke bawah, bar status dibuat transparan di sini supaya warna header
         // (mengikuti tema) tampil di belakangnya, sama seperti di Android baru.

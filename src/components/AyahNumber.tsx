@@ -10,6 +10,7 @@ export default function AyahNumber({
     size?: number;
     className?: string;
 }) {
+    // Bingkainya tidak ikut membesar, jadi angkanya berhenti di 1,2 kali supaya tidak keluar garis
     const fontSize = number >= 100 ? size * 0.28 : size * 0.34;
     return (
         <span
@@ -20,7 +21,7 @@ export default function AyahNumber({
                 <rect x="8" y="8" width="24" height="24" rx="2" />
                 <rect x="8" y="8" width="24" height="24" rx="2" transform="rotate(45 20 20)" />
             </svg>
-            <span className="relative font-semibold text-slate-800 tabular-nums" style={{ fontSize }}>
+            <span className="relative font-semibold text-slate-800 tabular-nums" style={{ fontSize: `calc(${fontSize}px * min(1, 1.2 / var(--skala-teks)))` }}>
                 {number}
             </span>
         </span>

@@ -15,6 +15,9 @@ export default function AndroidBackHandler() {
             const now = Date.now();
             const BACK_PRESS_DELAY = 2000;
 
+            // Panel yang sedang terbuka ditutup dulu (panelnya membatalkan peristiwa ini)
+            if (!window.dispatchEvent(new Event('tombol-kembali', { cancelable: true }))) return;
+
             // strict heirarchy tree
 
             // Level 2 (Deep Details) -> Level 1

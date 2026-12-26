@@ -33,7 +33,7 @@ export default function BottomNav() {
     return (
         <nav
             aria-label="Navigasi utama"
-            className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200"
+            className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200"
             style={{ paddingBottom: "var(--safe-bottom)" }}
         >
             <ul className="grid grid-cols-6 h-16">
@@ -44,7 +44,7 @@ export default function BottomNav() {
                             <Link
                                 href={href}
                                 aria-current={active ? "page" : undefined}
-                                className={`relative h-full flex flex-col items-center justify-center gap-1 text-[10.5px] transition-colors ${active ? "text-emerald-500 font-bold" : "text-slate-500 font-medium active:text-slate-700"}`}
+                                className={`relative h-full flex flex-col items-center justify-center gap-1 teks-nav whitespace-nowrap transition-colors ${active ? "text-emerald-500 font-bold" : "text-slate-500 font-medium active:text-slate-700"}`}
                             >
                                 {/* Garis penanda tab aktif */}
                                 <span

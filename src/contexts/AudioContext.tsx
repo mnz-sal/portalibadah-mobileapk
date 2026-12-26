@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useRef, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useRef, useEffect, useCallback, useMemo } from "react";
 import { MediaSession } from "@capgo/capacitor-media-session";
 
 interface Track {
@@ -23,8 +23,6 @@ interface AudioContextType {
     stop: () => void;
     toggle: () => void;
     seek: (time: number) => void;
-    duration: number;
-    currentTime: number;
     playbackMode: PlaybackMode;
     setPlaybackMode: (mode: PlaybackMode) => void;
     next: () => void;
@@ -35,6 +33,10 @@ interface AudioContextType {
 }
 
 const AudioContext = createContext<AudioContextType | undefined>(undefined);
+
+// Posisi audio berubah beberapa kali per detik. Dipisah dari AudioContext agar hanya progress bar
+// yang dirender ulang, bukan seluruh halaman baca.
+const AudioTimeContext = createContext({ currentTime: 0, duration: 0 });
 
 // Sampul untuk notifikasi & layar kunci. Dikirim sebagai data base64 karena bagian native Android
 // tidak bisa membuka alamat https://localhost milik WebView. Latar gelap membuat MIUI dkk.
@@ -317,29 +319,36 @@ export function AudioProvider({ children }: { children: React.ReactNode }) {
         MediaSession.setPositionState({ duration, position: Math.min(currentTime, duration), playbackRate: 1 }).catch(() => { });
     }, [currentTime, duration, currentTrack]);
 
+    const hasNext = currentIndex < queue.length - 1;
+    const hasPrev = currentIndex > 0;
+    const value = useMemo<AudioContextType>(() => ({
+        isPlaying,
+        currentTrack,
+        play,
+        playQueue,
+        pause,
+        stop,
+        toggle,
+        seek,
+        playbackMode,
+        setPlaybackMode,
+        next,
+        prev,
+        appendToQueue,
+        hasNext,
+        hasPrev,
+    }), [isPlaying, currentTrack, play, playQueue, pause, stop, toggle, seek, playbackMode, setPlaybackMode, next, prev, appendToQueue, hasNext, hasPrev]);
+    const time = useMemo(() => ({ currentTime, duration }), [currentTime, duration]);
+
     return (
-        <AudioContext.Provider value={{
-            isPlaying,
-            currentTrack,
-            play,
-            playQueue,
-            pause,
-            stop,
-            toggle,
-            seek,
-            duration,
-            currentTime,
-            playbackMode,
-            setPlaybackMode,
-            next,
-            prev,
-            appendToQueue,
-            hasNext: currentIndex < queue.length - 1,
-            hasPrev: currentIndex > 0,
-        }}>
-            {children}
+        <AudioContext.Provider value={value}>
+            <AudioTimeContext.Provider value={time}>{children}</AudioTimeContext.Provider>
         </AudioContext.Provider>
     );
+}
+
+export function useAudioTime() {
+    return useContext(AudioTimeContext);
 }
 
 export function useAudio() {
