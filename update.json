@@ -1,10 +1,11 @@
 {
-    "version": "1.7.0",
+    "version": "1.7.1",
     "url": "https://github.com/mnz-sal/portalibadah-mobileapk/releases/latest/download/PortalIbadah.apk",
     "baru": [
         "Penjelasan ayat yang mudah, lengkap dengan sebab turun dan pendapat ulama",
         "Cari materi dakwah dengan bahasa sehari-hari, beserta ayat, hadits, dan sumbernya",
-        "Asisten AI di HP tanpa internet (opsional)",
+        "Asisten AI di HP tanpa internet (opsional), sekarang lebih cepat menyala",
+        "Tur di tiap menu, dan Buku Panduan di Pengaturan",
         "Surah panjang terbuka dan digulir lebih lancar"
     ]
 }
