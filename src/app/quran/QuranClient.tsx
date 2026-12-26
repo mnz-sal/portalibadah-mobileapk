@@ -167,6 +167,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                 <>
                     <TapLink
                         href={searching ? `/quran/cari?q=${encodeURIComponent(query.trim())}` : "/quran/cari"}
+                        data-tur="cari"
                         className="flex items-center gap-3 min-h-14 py-2 border-b border-slate-100 active:bg-slate-50"
                     >
                         <span className="w-10 flex justify-center text-emerald-600"><TextSearch className="w-5 h-5" /></span>

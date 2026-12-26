@@ -90,6 +90,7 @@ const AyahRow = memo(function AyahRow({
                 <button
                     onClick={() => actions.tafsir(n)}
                     aria-label={`Penjelasan ayat ${n}`}
+                    data-tur={n === 1 ? "penjelasan" : undefined}
                     className="ml-2 mr-auto h-8 px-3 flex items-center gap-1.5 rounded-full border border-emerald-500/40 text-emerald-600 text-xs font-semibold active:bg-emerald-500/10"
                 >
                     <BookOpenText className="w-4 h-4" />

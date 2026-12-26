@@ -10,7 +10,7 @@ export default {
     "konflik-rumah-tangga": "istri cerewet|suami cuek|istri tidak mau masak|suami pemarah|istri ngambek|pisah ranjang|pasangan posesif|pasangan curiga|cemburu buta|istri melawan|suami tidak pulang",
     cerai: "talak|pisah|gugat cerai|khulu|rujuk|idah|iddah|janda|duda|hak asuh anak|harta gono gini",
     "orang-tua": "emak|nyokap|bokap|ortu|bonyok|bantah orang tua|ngebentak ibu|kiriman orang tua|membahagiakan orang tua",
-    "mendidik-anak": "anak bandel|anak tidak mau ngaji|anak susah diatur|anak bohong|anak malas belajar|anak melawan|anak tidak mau salat|bentak anak|memarahi anak|anak pertama|membesarkan anak|ayah yang baik|ibu yang baik",
+    "mendidik-anak": "anak bandel|anak tidak mau ngaji|anak susah diatur|anak bohong|anak malas belajar|anak melawan|anak tidak mau salat|anak susah salat|anak malas salat|anak disuruh salat|menyuruh anak salat|mengajari anak salat|ngajarin anak salat|ajarin anak salat|anak susah disuruh|bentak anak|memarahi anak|anak pertama|membesarkan anak|ayah yang baik|ibu yang baik",
     "anak-yatim": "yatim piatu|panti asuhan|santunan yatim|harta yatim",
     waris: "waris|rebutan warisan|harta orang tua|pembagian harta|jual tanah warisan|wasiat|ahli waris",
     silaturahmi: "saudara tidak akur|putus hubungan saudara|keluarga besar|kerabat|jarang ketemu keluarga|berantem sama kakak|berantem sama adik|musuhan sama saudara",

@@ -240,13 +240,14 @@ export default function HomePage() {
 
         <div className="batas-teks relative p-5">
           <div className="flex items-center justify-between gap-3">
-            <Link href="/sholat" className="flex items-center gap-1.5 text-sm text-white/80 min-w-0">
+            <Link href="/sholat" data-tur="kota" className="flex items-center gap-1.5 text-sm text-white/80 min-w-0">
               <MapPin className="w-4 h-4 shrink-0" />
               <span className="truncate capitalize">{(selectedCity?.lokasi || "Pilih lokasi").toLowerCase()}</span>
               <ChevronRight className="w-4 h-4 shrink-0 opacity-70" />
             </Link>
             <button
               onClick={handleAlarmToggle}
+              data-tur="alarm"
               aria-pressed={allAlarmsOn}
               aria-label={allAlarmsOn ? "Matikan semua alarm sholat" : "Nyalakan semua alarm sholat"}
               className="flex items-center gap-2 min-h-9 pl-3 pr-3.5 rounded-full bg-black/25 text-white text-xs font-semibold shrink-0"

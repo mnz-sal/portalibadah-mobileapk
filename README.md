@@ -33,6 +33,10 @@ Aplikasi Portal Ibadah versi mobile (Android) yang dibangun menggunakan Next.js 
   - Tampilan tombol lebih konsisten dan modern.
 - **Performance**: Optimasi prefetching gambar halaman tetangga (+/- 2 halaman).
 
+### Versi 1.7.1
+- **Tur aplikasi**: fitur penting ditunjukkan langsung di tempatnya, bisa diulang dari Pengaturan.
+- **Perbaikan**: Asisten AI tidak lagi lama menyala di HP yang kartu SD-nya bermasalah.
+
 ### Versi 1.7.0
 - **Penjelasan ayat**: per ayat, beberapa ayat, atau satu surah, dengan sebab turun, pendapat ulama, pendapat lemah sebagai peringatan, dan konteks ayat yang sering disalahpahami.
 - **Cari materi dakwah**: 116 topik berisi rangkaian ayat, hadits, pendapat ulama, saran, dan kritik. Bisa dicari dengan bahasa sehari-hari, tanpa internet.

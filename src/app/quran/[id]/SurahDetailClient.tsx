@@ -30,6 +30,7 @@ import { setReadMode } from "@/lib/quran-data";
 import { applyStatusBar, getAppTheme, AppTheme } from "@/lib/theme";
 import AyahInsightSheet, { InsightAyah } from "@/components/AyahInsightSheet";
 import { useAudio } from "@/contexts/AudioContext";
+import { turBerjalan } from "@/lib/tur";
 import AyahList, { AyahActions, AyahListHandle } from "./AyahList";
 
 interface SurahDetailClientProps {
@@ -351,6 +352,8 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
     // Ayat teratas yang terlihat dilaporkan AyahList -> disimpan otomatis sebagai "terakhir dibaca"
     useEffect(() => {
         const t = setTimeout(() => {
+            // Surah yang dibuka oleh tur bukan bacaan pengguna
+            if (turBerjalan()) return;
             const a = surah.ayat.find((x) => x.nomorAyat === currentAyat);
             // Teks ayat ikut disimpan agar beranda bisa menampilkannya tanpa memuat ulang surah
             localStorage.setItem('last-read', JSON.stringify({

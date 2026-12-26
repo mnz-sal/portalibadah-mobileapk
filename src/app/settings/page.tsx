@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ArrowLeft, Camera, Image, BellRing, Smartphone, Trash2, ChevronRight, ChevronDown, Moon, Sun, BookOpen, Info, Check, HandHeart } from "lucide-react";
+import { ArrowLeft, Camera, Image, BellRing, Smartphone, Trash2, ChevronRight, ChevronDown, Moon, Sun, BookOpen, Info, Check, HandHeart, Signpost } from "lucide-react";
 import { APP_THEMES, AppTheme, applyAppTheme, getAppTheme } from "@/lib/theme";
 import OfflineSettings from "@/components/OfflineSettings";
 import PengaturanAi from "@/components/AsistenAi";
 import { APP_VERSION, APK_DOWNLOAD_URL } from "@/lib/version";
+import { mulaiTur } from "@/lib/tur";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -47,6 +48,21 @@ export default function SettingsPage() {
             </div>
 
             <div className="container-app py-6 space-y-6">
+
+                <button
+                    onClick={() => mulaiTur("ulang")}
+                    data-tur="ulang"
+                    className="w-full flex items-center justify-between gap-3 p-4 rounded-2xl bg-white border border-slate-100 hover:bg-slate-50 transition-colors"
+                >
+                    <span className="flex items-center gap-3 text-left">
+                        <Signpost className="w-6 h-5 shrink-0 text-emerald-600" />
+                        <span>
+                            <span className="block font-medium text-slate-900">Tur Aplikasi</span>
+                            <span className="block text-xs text-slate-500">Lihat letak fitur pentingnya</span>
+                        </span>
+                    </span>
+                    <ChevronRight className="w-5 h-5 shrink-0 text-slate-300" />
+                </button>
 
                 {/* 0. Tema aplikasi */}
                 <section>

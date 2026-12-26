@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.StatFs;
@@ -78,6 +79,7 @@ public class AiLokalPlugin extends Plugin {
     /** Naik setiap ada permintaan; pembacaan awal yang sudah kedaluwarsa dilewati */
     private final AtomicInteger giliran = new AtomicInteger();
     private volatile Process mesin;
+    private volatile File folderModel;
     private int port;
     private String kunci;
 
@@ -87,8 +89,17 @@ public class AiLokalPlugin extends Plugin {
         return getContext().getSharedPreferences("ai-lokal", Context.MODE_PRIVATE);
     }
 
+    /**
+     * Folder model di penyimpanan utama. Tidak memakai getExternalFilesDir: fungsi itu ikut menyiapkan kartu SD
+     * setiap kali dipanggil, dan kartu yang rusak atau hanya bisa dibaca menahannya sekitar 7 detik.
+     */
     private File folder() {
-        return getContext().getExternalFilesDir("ai");
+        File f = folderModel;
+        if (f != null && f.isDirectory()) return f;
+        f = new File(Environment.getExternalStorageDirectory(), "Android/data/" + getContext().getPackageName() + "/files/ai");
+        if (!f.isDirectory() && !f.mkdirs()) f = getContext().getExternalFilesDir("ai");
+        folderModel = f;
+        return f;
     }
 
     private File berkas(String akhiran) {
@@ -221,7 +232,7 @@ public class AiLokalPlugin extends Plugin {
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
             .setAllowedOverMetered(!Boolean.TRUE.equals(call.getBoolean("wifiSaja", true)))
             .setAllowedOverRoaming(false)
-            .setDestinationInExternalFilesDir(getContext(), "ai", NAMA + ".unduh");
+            .setDestinationUri(Uri.fromFile(berkas(".unduh")));
         catatan().edit().remove("sebab").remove("sha").putLong("unduhan", pengunduh().enqueue(minta)).apply();
         status(call);
     }

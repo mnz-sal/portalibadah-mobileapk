@@ -33,6 +33,7 @@ export default function BottomNav() {
     return (
         <nav
             aria-label="Navigasi utama"
+            data-tur="menu"
             className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200"
             style={{ paddingBottom: "var(--safe-bottom)" }}
         >

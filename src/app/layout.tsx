@@ -15,6 +15,7 @@ import PullToRefresh from "@/components/PullToRefresh";
 import { themeInitScript } from "@/lib/theme";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import StatusBarSync from "@/components/StatusBarSync";
+import TurAplikasi from "@/components/TurAplikasi";
 
 
 export const metadata: Metadata = {
@@ -77,6 +78,7 @@ export default function RootLayout({
             <MiniPlayer />
             <BottomNav />
             <InstallPrompt />
+            <TurAplikasi />
           </AudioProvider>
         </LocationProvider>
       </body>

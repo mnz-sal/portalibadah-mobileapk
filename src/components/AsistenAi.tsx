@@ -35,7 +35,7 @@ function UnduhanAi({ s }: { s: StatusAi }) {
                         <TriangleAlert className="w-4 h-4 mt-0.5 shrink-0" /> {SEBAB[s.sebab]}
                     </p>
                 )}
-                <button onClick={() => unduhAi(true)} className="mt-4 w-full min-h-12 px-4 py-2 rounded-xl bg-emerald-500 text-white font-semibold">
+                <button onClick={() => unduhAi(true)} data-tur="ai" className="mt-4 w-full min-h-12 px-4 py-2 rounded-xl bg-emerald-500 text-white font-semibold">
                     Unduh lewat Wi-Fi ({ukuranGb(s.ukuran)})
                 </button>
                 <button onClick={() => unduhAi(false)} className="mt-1 w-full min-h-11 px-4 py-2 text-sm font-medium text-slate-600">
@@ -46,7 +46,7 @@ function UnduhanAi({ s }: { s: StatusAi }) {
     }
     const teks = s.keadaan === "memeriksa" ? "Memeriksa berkas..." : s.tungguWifi ? "Menunggu Wi-Fi" : s.keadaan === "menunggu" ? "Menunggu giliran" : `Mengunduh ${persen}%`;
     return (
-        <div className="mt-4">
+        <div data-tur="ai" className="mt-4">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
                 <span className="font-medium text-slate-900" aria-live="polite">{teks}</span>
                 <span className="text-slate-500 tabular-nums">{ukuranGb(s.terunduh)} dari {ukuranGb(s.ukuran)}</span>
@@ -79,7 +79,7 @@ export default function PengaturanAi() {
             )}
             {s.dukung && s.keadaan !== "siap" && <TawaranAi manfaat="Menjawab pertanyaan soal ayat dan materi dakwah, dan memahami pertanyaan sehari-hari. Berjalan di HP ini, tanpa internet." />}
             {s.keadaan === "siap" && (
-                <div className="p-4 rounded-2xl bg-white border border-slate-100">
+                <div data-tur="ai" className="p-4 rounded-2xl bg-white border border-slate-100">
                     <div className="flex items-center gap-3">
                         <Sparkles className="w-5 h-5 shrink-0 text-emerald-600" />
                         <div className="flex-1 min-w-0">

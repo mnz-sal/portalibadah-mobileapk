@@ -103,7 +103,7 @@ export default function Navbar() {
 
                         <div className="flex items-center gap-2 md:gap-4">
                             {/* Desktop Nav Links */}
-                            <div className="hidden lg:flex items-center gap-1">
+                            <div data-tur="menu" className="hidden lg:flex items-center gap-1">
                                 {navLinks.map((link) => {
                                     const Icon = link.icon;
                                     const isActive = pathname === link.href;

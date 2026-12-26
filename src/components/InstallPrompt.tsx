@@ -5,6 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { X, Download, Smartphone, Monitor, Apple, Share } from 'lucide-react';
 import LogoMark from '@/components/LogoMark';
 import { APK_DOWNLOAD_URL } from '@/lib/version';
+import { useTur } from '@/lib/tur';
 
 type Platform = 'ios' | 'android' | 'desktop' | 'unknown';
 
@@ -15,6 +16,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 export default function InstallPrompt() {
     const [showPrompt, setShowPrompt] = useState(false);
+    const tur = useTur();
     const [platform, setPlatform] = useState<Platform>('unknown');
     const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
     const [isStandalone, setIsStandalone] = useState(false);
@@ -96,7 +98,7 @@ export default function InstallPrompt() {
     };
 
     // Di dalam aplikasi APK tidak perlu ajakan install
-    if (!showPrompt || isStandalone || Capacitor.isNativePlatform()) return null;
+    if (!showPrompt || tur || isStandalone || Capacitor.isNativePlatform()) return null;
 
     return (
         <div className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-sm animate-in fade-in duration-300">

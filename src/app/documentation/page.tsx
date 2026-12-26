@@ -34,6 +34,14 @@ const CHANGELOG: { version: string; date: string; items: string[] }[] = [
         version: APP_VERSION,
         date: RELEASE_DATE,
         items: [
+            "Tur aplikasi: fitur penting ditunjukkan langsung di tempatnya. Bisa diulang dari Pengaturan > Tur Aplikasi.",
+            "Perbaikan: Asisten AI tidak lagi lama menyala di HP yang kartu SD-nya bermasalah.",
+        ],
+    },
+    {
+        version: "1.7.0",
+        date: "26 Desember 2026",
+        items: [
             "Penjelasan ayat: per ayat, beberapa ayat, atau satu surah, dengan sebab turun, pendapat ulama, pendapat lemah sebagai peringatan, dan konteks ayat yang sering disalahpahami.",
             "Cari materi dakwah: 116 topik, 2.255 hadits sahih dan hasan, dan pencarian dengan bahasa sehari-hari yang jalan tanpa internet.",
             "Asisten AI opsional yang berjalan di HP. Diunduh di latar belakang hanya kalau diizinkan, dan bisa dihapus kapan saja.",

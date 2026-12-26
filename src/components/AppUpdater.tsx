@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import { X } from "lucide-react";
 import { APP_VERSION } from "@/lib/version";
+import { useTur } from "@/lib/tur";
 
 // Raw GitHub: isinya segar dalam sekitar 5 menit setelah rilis
 const UPDATE_JSON_URL = "https://raw.githubusercontent.com/mnz-sal/portalibadah-mobileapk/main/update.json";
@@ -40,6 +41,7 @@ const ditunda = (versi: string) => {
 
 export default function AppUpdater() {
     const [baru, setBaru] = useState<Pembaruan | null>(null);
+    const tur = useTur();
 
     useEffect(() => {
         // Versi web selalu terbaru, jadi hanya aplikasi Android yang perlu memeriksa
@@ -63,7 +65,7 @@ export default function AppUpdater() {
     };
 
     useEffect(() => {
-        if (!baru) return;
+        if (!baru || tur) return;
         const kembali = (e: Event) => {
             e.preventDefault();
             tutup();
@@ -72,7 +74,7 @@ export default function AppUpdater() {
         return () => window.removeEventListener("tombol-kembali", kembali);
     });
 
-    if (!baru) return null;
+    if (!baru || tur) return null;
     return <LembarPembaruan baru={baru} onTutup={tutup} onPerbarui={() => window.open(baru.url, "_system")} />;
 }
 
