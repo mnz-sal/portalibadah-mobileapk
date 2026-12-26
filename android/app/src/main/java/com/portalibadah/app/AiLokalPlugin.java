@@ -53,12 +53,31 @@ import java.util.concurrent.atomic.AtomicInteger;
 @CapacitorPlugin(name = "AiLokal")
 public class AiLokalPlugin extends Plugin {
 
-    private static final String NAMA = "gemma-4-E2B-it-Q4_0.gguf";
-    private static final String ALAMAT = "https://huggingface.co/ggml-org/gemma-4-E2B-it-GGUF/resolve/2a8538c2e2d4687953a86c422c7c623cfd022880/gemma-4-E2B-it-Q4_0.gguf";
-    private static final String SHA256 = "8e30dff3ac4c8434c49a7036fa15564bdbb6044e42bf04550bf1a096ad7e6a52";
-    private static final long UKURAN = 2_841_481_184L;
-    /** RAM total paling kecil supaya HP tidak tersendat saat model dimuat */
-    private static final long RAM_MINIMUM = 5_400_000_000L;
+    private static final class Model {
+        final String nama;
+        final String alamat;
+        final String sha256;
+        final long ukuran;
+
+        Model(String nama, String gudang, String sha256, long ukuran) {
+            this.nama = nama;
+            this.alamat = "https://huggingface.co/" + gudang + "/" + nama;
+            this.sha256 = sha256;
+            this.ukuran = ukuran;
+        }
+    }
+
+    private static final Model BIASA = new Model("gemma-4-E2B-it-Q4_0.gguf",
+        "ggml-org/gemma-4-E2B-it-GGUF/resolve/2a8538c2e2d4687953a86c422c7c623cfd022880",
+        "8e30dff3ac4c8434c49a7036fa15564bdbb6044e42bf04550bf1a096ad7e6a52", 2_841_481_184L);
+    /** Model yang sama dengan bobot lebih padat: butuh sekitar 1,3 GB memori bebas, yang biasa 1,6 GB */
+    private static final Model PADAT = new Model("gemma-4-E2B-it-Q3_K_M.gguf",
+        "unsloth/gemma-4-E2B-it-GGUF/resolve/0314792d7f1f7e229411f620751375812bb9faf2",
+        "086e2f5ba85057f8f19712e3160a644728f74f323c9feeac4cd73fab11b43085", 2_536_786_016L);
+    /** HP 4 GB melaporkan sekitar 3,5 sampai 3,9 GB, karena sebagian dipakai sistem */
+    private static final long RAM_MINIMUM = 3_300_000_000L;
+    /** Di bawah ini (HP 4 GB) AI memakai model yang lebih padat dan mode hemat memori */
+    private static final long RAM_CUKUP = 5_400_000_000L;
     private static final long RAM_LEGA = 7_000_000_000L;
     private static final String TASKSET = "/system/bin/taskset";
     private static final long RUANG_CADANGAN = 300_000_000L;
@@ -103,7 +122,7 @@ public class AiLokalPlugin extends Plugin {
     }
 
     private File berkas(String akhiran) {
-        return new File(folder(), NAMA + akhiran);
+        return new File(folder(), model().nama + akhiran);
     }
 
     private DownloadManager pengunduh() {
@@ -111,13 +130,22 @@ public class AiLokalPlugin extends Plugin {
     }
 
     private boolean siap() {
-        return folder() != null && berkas("").length() == UKURAN && SHA256.equals(catatan().getString("sha", ""));
+        Model m = model();
+        return folder() != null && berkas("").length() == m.ukuran && m.sha256.equals(catatan().getString("sha", ""));
     }
 
     private long ramTotal() {
         ActivityManager.MemoryInfo m = new ActivityManager.MemoryInfo();
         ((ActivityManager) getContext().getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(m);
         return m.totalMem;
+    }
+
+    private boolean hemat() {
+        return ramTotal() < RAM_CUKUP;
+    }
+
+    private Model model() {
+        return hemat() ? PADAT : BIASA;
     }
 
     /** null = didukung */
@@ -131,9 +159,11 @@ public class AiLokalPlugin extends Plugin {
     public void status(PluginCall call) {
         JSObject r = new JSObject();
         String kendala = kendala();
+        long ukuran = model().ukuran;
         r.put("dukung", kendala == null);
         r.put("kendala", kendala);
-        r.put("ukuran", UKURAN);
+        r.put("hemat", hemat());
+        r.put("ukuran", ukuran);
         r.put("terunduh", 0);
         r.put("keadaan", "belum");
         if (kendala != null) {
@@ -142,13 +172,13 @@ public class AiLokalPlugin extends Plugin {
         }
         if (siap()) {
             r.put("keadaan", "siap");
-            r.put("terunduh", UKURAN);
+            r.put("terunduh", ukuran);
             call.resolve(r);
             return;
         }
         if (sedangMemeriksa) {
             r.put("keadaan", "memeriksa");
-            r.put("terunduh", UKURAN);
+            r.put("terunduh", ukuran);
             call.resolve(r);
             return;
         }
@@ -193,9 +223,10 @@ public class AiLokalPlugin extends Plugin {
     /** Model hanya dipakai kalau isinya persis sama dengan yang diuji */
     private void pastikanUtuh(long id) {
         File unduhan = berkas(".unduh");
+        Model m = model();
         try {
-            if (unduhan.length() != UKURAN || !SHA256.equals(sha256(unduhan)) || !unduhan.renameTo(berkas(""))) throw new IOException("tidak cocok");
-            catatan().edit().remove("unduhan").remove("sebab").putString("sha", SHA256).apply();
+            if (unduhan.length() != m.ukuran || !m.sha256.equals(sha256(unduhan)) || !unduhan.renameTo(berkas(""))) throw new IOException("tidak cocok");
+            catatan().edit().remove("unduhan").remove("sebab").putString("sha", m.sha256).apply();
         } catch (Exception e) {
             gagal(id, "rusak");
         } finally {
@@ -221,12 +252,12 @@ public class AiLokalPlugin extends Plugin {
             return;
         }
         bersihkanUnduhan();
-        if (new StatFs(folder().getPath()).getAvailableBytes() < UKURAN + RUANG_CADANGAN) {
+        if (new StatFs(folder().getPath()).getAvailableBytes() < model().ukuran + RUANG_CADANGAN) {
             catatan().edit().putString("sebab", "ruang").apply();
             status(call);
             return;
         }
-        DownloadManager.Request minta = new DownloadManager.Request(Uri.parse(ALAMAT))
+        DownloadManager.Request minta = new DownloadManager.Request(Uri.parse(model().alamat))
             .setTitle("Asisten AI Portal Ibadah")
             .setDescription("Mengunduh model AI")
             .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
@@ -278,14 +309,16 @@ public class AiLokalPlugin extends Plugin {
         kunci = UUID.randomUUID().toString();
         long inti = intiCepat();
         String utas = String.valueOf(inti == 0 ? 2 : Math.max(2, Math.min(6, Long.bitCount(inti))));
+        boolean hemat = hemat();
         List<String> perintah = new ArrayList<>(Arrays.asList(
             new File(folderMesin(), "libllamaserver.so").getPath(),
             "-m", berkas("").getPath(),
             "--host", "127.0.0.1", "--port", String.valueOf(port),
-            "-c", "4096", "-np", "1", "-b", "512", "-ub", "256",
+            // Permintaan terpanjang sekitar 2.000 token
+            "-c", hemat ? "3072" : "4096", "-np", "1", "-b", "512", "-ub", hemat ? "128" : "256",
             "-t", utas, "-tb", utas,
             // Bahan yang sama tidak dibaca ulang saat pengguna bertanya lagi atau berpindah halaman
-            "--swa-full", "--cache-ram", "256",
+            "--swa-full", "--cache-ram", hemat ? "0" : "256",
             "--no-webui", "--no-warmup"));
         // Bobot yang disusun ulang dibaca 1,8 kali lebih cepat, tetapi memakan 1,4 GB memori tambahan
         if (ramTotal() < RAM_LEGA) perintah.add("--no-repack");
@@ -303,7 +336,7 @@ public class AiLokalPlugin extends Plugin {
         p.redirectErrorStream(true);
         p.redirectOutput(new File(getContext().getCacheDir(), "ai-mesin.log"));
         mesin = p.start();
-        long batasWaktu = System.currentTimeMillis() + 90_000;
+        long batasWaktu = System.currentTimeMillis() + (hemat ? 240_000 : 90_000);
         while (!sehat()) {
             if (!hidup() || System.currentTimeMillis() > batasWaktu) {
                 hentikanMesin();
@@ -434,6 +467,7 @@ public class AiLokalPlugin extends Plugin {
         utama.removeCallbacks(istirahat);
         kerja.execute(() -> {
             HttpURLConnection c = null;
+            layarMenyala(true);
             try {
                 if (id.equals(batal)) throw new IOException("batal");
                 nyalakanMesin();
@@ -467,11 +501,17 @@ public class AiLokalPlugin extends Plugin {
             } catch (Exception e) {
                 call.reject(id.equals(batal) ? "batal" : "gagal", e.getMessage());
             } finally {
+                layarMenyala(false);
                 berjalan.remove(id);
                 if (c != null) c.disconnect();
                 jadwalkanIstirahat();
             }
         });
+    }
+
+    /** Di HP yang pelan jawabannya bisa beberapa menit; layar yang mati di tengah jalan ikut menahan mesinnya */
+    private void layarMenyala(boolean ya) {
+        utama.post(() -> getBridge().getWebView().setKeepScreenOn(ya));
     }
 
     private void kabari(String id, String teks) {

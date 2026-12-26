@@ -157,11 +157,11 @@ export const BAB: Bab[] = [
             {
                 judul: "Mengunduh AI",
                 cara: ["Buka Pengaturan, lalu cari bagian Asisten AI.", "Tekan Unduh lewat Wi-Fi. Kalau tidak ada Wi-Fi, tekan Pakai kuota internet juga boleh.", "Tunggu sampai muncul tulisan Siap dipakai tanpa internet. Aplikasinya boleh ditutup."],
-                catatan: "Ukurannya 2,8 GB. Hanya untuk Android dengan RAM 6 GB ke atas dan memori kosong 3,3 GB.",
+                catatan: "Ukurannya 2,5 sampai 2,8 GB. Butuh Android dengan RAM 4 GB ke atas dan memori kosong 3,3 GB. Paling lancar di RAM 6 GB ke atas.",
                 tunjuk: ["ai"], kata: "download pasang install kecerdasan buatan", ai: true,
             },
             { judul: "Bertanya ke AI", cara: ["Buka Penjelasan di ayat mana pun.", "Tulis pertanyaan di kotak paling bawah."], catatan: "Jawaban AI bisa keliru. Cocokkan dengan tafsirnya.", kata: "tanya jawab chat" },
-            { judul: "Menghapus AI", cara: ["Buka Pengaturan, cari bagian Asisten AI.", "Tekan Hapus. Memori 2,8 GB kembali kosong."], tunjuk: ["ai"], kata: "memori penuh hapus", ai: true },
+            { judul: "Menghapus AI", cara: ["Buka Pengaturan, cari bagian Asisten AI.", "Tekan Hapus. Memori hampir 3 GB kembali kosong."], tunjuk: ["ai"], kata: "memori penuh hapus", ai: true },
         ],
     },
     {

@@ -20,6 +20,11 @@ export function TawaranAi({ manfaat, className = "" }: { manfaat: string; classN
                 <Sparkles className="w-5 h-5 shrink-0 text-emerald-600" /> Asisten AI
             </h2>
             <p className="mt-1.5 text-[15px] leading-relaxed text-slate-600">{manfaat}</p>
+            {s.hemat && s.keadaan === "belum" && (
+                <p className="mt-3 flex gap-2 text-sm leading-relaxed text-slate-900">
+                    <TriangleAlert className="w-4 h-4 mt-0.5 shrink-0" /> RAM HP ini 4 GB, jadi jawabannya lambat dan aplikasi lain bisa tertutup selama AI jalan.
+                </p>
+            )}
             <UnduhanAi s={s} />
         </section>
     );

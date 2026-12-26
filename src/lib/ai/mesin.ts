@@ -6,6 +6,8 @@ import type { Permintaan } from "./perintah";
 export interface StatusAi {
     dukung: boolean;
     kendala?: "chip" | "ram" | "ruang" | null;
+    /** RAM 4 GB: AI bisa dipakai tetapi lambat, jadi hanya dinyalakan saat diminta */
+    hemat?: boolean;
     keadaan: "belum" | "menunggu" | "mengunduh" | "memeriksa" | "siap" | "gagal";
     ukuran: number;
     terunduh: number;
@@ -52,7 +54,7 @@ export function siapkanAi(isi: string) {
 
 /** Seperti siapkanAi, tetapi diam kalau mesinnya baru dipakai supaya bacaan yang sedang berjalan tidak dibatalkan */
 export function nyalakanAi(isi: string) {
-    if (Date.now() - hangat.waktu > JEDA_HANGAT) siapkanAi(isi);
+    if (!status?.hemat && Date.now() - hangat.waktu > JEDA_HANGAT) siapkanAi(isi);
 }
 
 const SIBUK = new Set(["menunggu", "mengunduh", "memeriksa"]);

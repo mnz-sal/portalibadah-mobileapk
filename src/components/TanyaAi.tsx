@@ -62,11 +62,12 @@ function pembuka(r: Rencana): string {
 /** Mesin yang baru dinyalakan butuh waktu memuat; setelah beberapa detik pengguna diberi tahu sebabnya */
 export function Menunggu({ teks }: { teks: string }) {
     const [lama, setLama] = useState(false);
+    const hemat = useAi()?.hemat;
     useEffect(() => {
         const jam = setTimeout(() => setLama(true), 4000);
         return () => clearTimeout(jam);
     }, []);
-    return <span className="block text-slate-500 animate-pulse">{lama ? "Menyalakan AI. Pertanyaan berikutnya lebih cepat." : teks}</span>;
+    return <span className="block text-slate-500 animate-pulse">{!lama ? teks : hemat ? "Menyalakan AI. Di HP ini bisa beberapa menit. Tutup aplikasi lain supaya lebih cepat." : "Menyalakan AI. Pertanyaan berikutnya lebih cepat."}</span>;
 }
 
 function DaftarSumber({ isi, onAyat, onTopik }: { isi: Sumber[]; onAyat: (nomor: number) => void; onTopik?: (id: string) => void }) {
@@ -123,6 +124,7 @@ export function JawabanAi({ sesi, contoh, onAyat, onTopik, ruang = "min-h-[55vh]
     const akhir = useRef<HTMLDivElement>(null);
     const hangatkan = useRef(sesi.hangatkan);
     const siap = ai?.keadaan === "siap";
+    const hemat = !!ai?.hemat;
     const banyak = sesi.daftar.length;
     useEffect(() => {
         hangatkan.current = sesi.hangatkan;
@@ -138,7 +140,7 @@ export function JawabanAi({ sesi, contoh, onAyat, onTopik, ruang = "min-h-[55vh]
     }, [siap]);
     // Bahannya baru dibacakan setelah bagian ini benar-benar dilihat, supaya membaca biasa tidak memakan baterai
     useEffect(() => {
-        if (!siap || !kotak.current) return;
+        if (!siap || hemat || !kotak.current) return;
         let jam: ReturnType<typeof setTimeout> | undefined;
         const pantau = new IntersectionObserver(([e]) => {
             clearTimeout(jam);
@@ -149,7 +151,7 @@ export function JawabanAi({ sesi, contoh, onAyat, onTopik, ruang = "min-h-[55vh]
             pantau.disconnect();
             clearTimeout(jam);
         };
-    }, [siap]);
+    }, [siap, hemat]);
     if (!siap) return null;
     return (
         <section ref={kotak} aria-label="Tanya AI" className="mt-8">

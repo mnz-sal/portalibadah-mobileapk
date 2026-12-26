@@ -37,6 +37,7 @@ const CHANGELOG: { version: string; date: string; items: string[] }[] = [
             "Mushaf per halaman selalu memakai bingkai hijau. Bingkai coklat hanya tampil sementara kalau server gambar hijaunya tidak menjawab.",
             "Surah dan juz terbuka per halaman. Kalau kamu memilih per ayat, pilihan itu diingat.",
             "Simpan 604 halaman mushaf di Pengaturan sekarang mengunduh yang hijau, sekitar 110 MB.",
+            "Asisten AI bisa dipakai di HP dengan RAM 4 GB. Jawabannya lebih lambat, dan AI hanya menyala saat ditanya.",
             "Android: pembaruan isi aplikasi terpasang sendiri. APK hanya perlu diunduh lagi kalau bagian Android-nya berubah.",
         ],
     },
@@ -290,8 +291,8 @@ export default function DocumentationPage() {
                 <section id="ai" className="mb-12 md:mb-20 pt-8 border-t border-slate-100">
                     <h2 className="text-xl md:text-3xl font-bold mb-4">Asisten AI</h2>
                     <ul className="list-disc ml-4 space-y-2 text-[15px] md:text-base text-slate-600 leading-relaxed">
-                        <li>Pasang lewat Pengaturan &gt; Asisten AI. Ukurannya 2,8 GB, diunduh di latar belakang, lewat Wi-Fi kecuali Anda mengizinkan kuota internet.</li>
-                        <li>Butuh Android 64-bit dengan RAM 6 GB atau lebih. Penjelasan ayat dan cari materi tetap jalan di semua HP tanpa AI.</li>
+                        <li>Pasang lewat Pengaturan &gt; Asisten AI. Ukurannya 2,8 GB (2,5 GB di HP dengan RAM 4 GB), diunduh di latar belakang, lewat Wi-Fi kecuali Anda mengizinkan kuota internet.</li>
+                        <li>Butuh Android 64-bit dengan RAM 4 GB atau lebih. Di RAM 4 GB jawabannya lambat, paling lancar di RAM 6 GB ke atas. Penjelasan ayat dan cari materi tetap jalan di semua HP tanpa AI.</li>
                         <li>Bisa ditanya soal satu ayat, beberapa ayat, satu surah, atau satu materi, dan membantu memahami pertanyaan sehari-hari di pencarian.</li>
                         <li>AI hanya merangkum tafsir dan materi yang ada di aplikasi. Ayat dan hadits selalu diambil dari sumbernya, tidak pernah ditulis AI.</li>
                         <li>Pertanyaan soal hukum dan ayat yang sering disalahpahami tidak dijawab AI, tetapi langsung dari tafsir, fatwa, dan hadits. Kalau sumbernya belum ada, aplikasi mengatakannya.</li>

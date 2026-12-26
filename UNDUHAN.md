@@ -20,6 +20,7 @@ Modelnya tidak ikut di aplikasi.
 | Nama | Untuk apa | Sumber | Ketentuan | Ukuran |
 |---|---|---|---|---|
 | gemma-4-E2B-it-Q4_0.gguf | Model Asisten AI. Tidak ikut di APK, diunduh pengguna dari alamat yang sama kalau mau | huggingface.co/ggml-org/gemma-4-E2B-it-GGUF | Apache 2.0 | 2,84 GB |
+| gemma-4-E2B-it-Q3_K_M.gguf | Model yang sama dengan bobot lebih padat, untuk HP dengan RAM 4 GB. Tidak ikut di APK | huggingface.co/unsloth/gemma-4-E2B-it-GGUF | Apache 2.0 | 2,54 GB |
 | llama.cpp b13718, biner Android arm64 | Mesin yang menjalankan model, ada di `android/app/src/main/jniLibs/arm64-v8a` | github.com/ggml-org/llama.cpp | MIT, naskahnya di `public/lisensi/llama.cpp.txt` | 89 MB, setelah dirapikan sekitar 15 MB di APK |
 | HadeethEnc bahasa Indonesia, seluruh hadits | Pencarian hadits | hadeethenc.com | Sama dengan baris HadeethEnc di atas | lihat `hadits.json` |
 | Qwen3.5-2B-Q4_0.gguf | Hanya dibandingkan, tidak dipakai karena mutunya kalah | huggingface.co | Apache 2.0 | 1,21 GB, sudah tidak dipakai |

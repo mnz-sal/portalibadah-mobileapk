@@ -75,7 +75,7 @@ node scripts/penjelasan/susun.mjs   # memeriksa semua rujukan, lalu menyusun dat
 - Model diunduh lewat pengunduh sistem Android, lalu diperiksa ukuran dan SHA-256-nya sebelum dipakai.
 - Mesin hanya menerima sambungan dari HP itu sendiri dengan kunci acak, dan berhenti setelah tiga menit tidak dipakai.
 - AI tidak menulis ayat atau hadits. Pertanyaan hukum, ayat yang sering disalahpahami, dan keadaan genting dijawab langsung dari sumber (`src/lib/ai/bahan.ts`).
-- Butuh Android arm64 dengan RAM 6 GB atau lebih.
+- Butuh Android arm64 dengan RAM 4 GB atau lebih. Di bawah 6 GB dipakai bobot yang lebih padat (Q3_K_M), dan mesinnya hanya menyala saat ditanya.
 
 ## Menjalankan
 ```bash

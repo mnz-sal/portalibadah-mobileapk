@@ -80,7 +80,7 @@ export default function CariClient() {
                     onSubmit={(e) => {
                         e.preventDefault();
                         kotak.current?.blur();
-                        if (bisaAi && !biasa.topik.length && !paham && biasa === hasil) mulaiPahami();
+                        if (bisaAi && !ai.hemat && !biasa.topik.length && !paham && biasa === hasil) mulaiPahami();
                     }}
                     className="flex items-center gap-1"
                 >
