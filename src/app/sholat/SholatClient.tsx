@@ -34,6 +34,7 @@ import {
 } from "@/lib/api";
 import { useLocation } from "@/contexts/LocationContext";
 import { ADZAN_SOUND, ADZAN_CHANNEL_ID } from "@/lib/adzan";
+import { tawarkanTur, useTur } from "@/lib/tur";
 
 interface SholatClientProps {
     initialCities: City[];
@@ -381,11 +382,14 @@ export default function SholatClient({ initialCities }: SholatClientProps) {
     }, [prayerTimes, alarms]); // Added alarms dependency to capture latest state
 
     // Request notification permission
+    // Izinnya diminta setelah turnya selesai, supaya tidak muncul bersamaan
+    const tur = useTur();
     useEffect(() => {
+        if (tur || tawarkanTur("sholat")) return;
         if ("Notification" in window && Notification.permission === "default") {
             Notification.requestPermission();
         }
-    }, []);
+    }, [tur]);
 
     // Fetch prayer times when city changes
     useEffect(() => {
@@ -454,6 +458,7 @@ export default function SholatClient({ initialCities }: SholatClientProps) {
                 </div>
                 <button
                     onClick={() => setCityPickerOpen(true)}
+                    data-tur="ubah-kota"
                     className="mt-2 w-full flex items-center gap-2 h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-left"
                 >
                     <MapPin className="w-[18px] h-[18px] text-emerald-600 shrink-0" />
@@ -492,6 +497,7 @@ export default function SholatClient({ initialCities }: SholatClientProps) {
                         role="switch"
                         aria-checked={allAlarmsOn}
                         onClick={toggleAllAlarms}
+                        data-tur="semua-alarm"
                         className="flex items-center gap-2 text-xs font-medium text-slate-600"
                     >
                         Semua alarm
@@ -534,6 +540,7 @@ export default function SholatClient({ initialCities }: SholatClientProps) {
                                     </span>
                                     <button
                                         onClick={() => toggleAlarm(prayer.name)}
+                                        data-tur="alarm-satu"
                                         aria-label={alarmOn ? `Matikan alarm ${prayer.name}` : `Nyalakan alarm ${prayer.name}`}
                                         aria-pressed={alarmOn}
                                         className={`w-9 h-9 flex items-center justify-center ${alarmOn ? "text-emerald-600" : "text-slate-400"}`}
@@ -553,7 +560,7 @@ export default function SholatClient({ initialCities }: SholatClientProps) {
             </section>
 
             {/* Pengingat tambahan */}
-            <section className="rounded-2xl border border-slate-100 overflow-hidden">
+            <section data-tur="pengingat" className="rounded-2xl border border-slate-100 overflow-hidden">
                 <div className="flex items-center justify-between px-4 h-10 border-b border-slate-100">
                     <h2 className="text-sm font-semibold text-slate-900">
                         Pengingat tambahan <span className="font-normal text-slate-500">({customAlarms.length}/5)</span>

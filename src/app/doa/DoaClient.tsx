@@ -86,7 +86,7 @@ export default function DoaClient({ initialDoas }: DoaClientProps) {
             {/* Judul + cari + kategori */}
             <div className="sticky top-16 lg:top-20 z-20 -mx-4 px-4 pt-4 pb-3 bg-white border-b border-slate-100">
                 <h1 className="text-xl font-bold text-slate-900 mb-3">Doa Harian</h1>
-                <label className="flex items-center gap-2 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-emerald-500 transition-colors">
+                <label data-tur="cari-doa" className="flex items-center gap-2 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-emerald-500 transition-colors">
                     <Search className="w-[18px] h-[18px] text-slate-400 shrink-0" />
                     <input
                         type="search"
@@ -102,7 +102,7 @@ export default function DoaClient({ initialDoas }: DoaClientProps) {
                         </button>
                     )}
                 </label>
-                <div ref={chipsRef} className="flex gap-2 mt-3 -mx-4 px-4 overflow-x-auto scrollbar-hide" role="tablist" aria-label="Kategori doa">
+                <div ref={chipsRef} data-tur="kategori-doa" className="flex gap-2 mt-3 -mx-4 px-4 overflow-x-auto scrollbar-hide" role="tablist" aria-label="Kategori doa">
                     {chips.map((c) => {
                         const active = group === c;
                         const label = c === FAV ? `Favorit${favorites.length ? ` (${favorites.length})` : ""}` : c === ALL ? c : shortGroup(c);
@@ -147,6 +147,7 @@ export default function DoaClient({ initialDoas }: DoaClientProps) {
                                 </button>
                                 <button
                                     onClick={() => toggleFavorite(d.id)}
+                                    data-tur="favorit-doa"
                                     aria-label={fav ? `Hapus ${d.doa} dari favorit` : `Tambah ${d.doa} ke favorit`}
                                     aria-pressed={fav}
                                     className={`p-2 -mr-2 ${fav ? "text-emerald-600" : "text-slate-400"}`}

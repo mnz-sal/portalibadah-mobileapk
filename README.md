@@ -34,7 +34,8 @@ Aplikasi Portal Ibadah versi mobile (Android) yang dibangun menggunakan Next.js 
 - **Performance**: Optimasi prefetching gambar halaman tetangga (+/- 2 halaman).
 
 ### Versi 1.7.1
-- **Tur aplikasi**: fitur penting ditunjukkan langsung di tempatnya, bisa diulang dari Pengaturan.
+- **Tur aplikasi**: tur umum di Beranda mengenalkan semua menu, lalu tiap menu punya tur sendiri saat pertama dibuka.
+- **Buku Panduan** di Pengaturan: cara memakai semua fitur, bisa dicari, dan letak tombolnya bisa ditunjukkan langsung.
 - **Perbaikan**: Asisten AI tidak lagi lama menyala di HP yang kartu SD-nya bermasalah.
 
 ### Versi 1.7.0

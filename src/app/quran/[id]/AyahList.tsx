@@ -90,33 +90,35 @@ const AyahRow = memo(function AyahRow({
                 <button
                     onClick={() => actions.tafsir(n)}
                     aria-label={`Penjelasan ayat ${n}`}
-                    data-tur={n === 1 ? "penjelasan" : undefined}
+                    data-tur="penjelasan"
                     className="ml-2 mr-auto h-8 px-3 flex items-center gap-1.5 rounded-full border border-emerald-500/40 text-emerald-600 text-xs font-semibold active:bg-emerald-500/10"
                 >
                     <BookOpenText className="w-4 h-4" />
                     Penjelasan
                 </button>
-                <button
-                    onClick={() => actions.play(n)}
-                    aria-label={isActive && isPlaying ? `Jeda ayat ${n}` : `Putar dari ayat ${n}`}
-                    className={`${iconBtn} ${isActive ? "text-emerald-500" : ""}`}
-                >
-                    {isActive && isPlaying ? <Pause className="w-[18px] h-[18px] fill-current" /> : <Play className="w-[18px] h-[18px]" />}
-                </button>
-                <button
-                    onClick={() => actions.bookmark(n)}
-                    aria-label={isMarked ? `Hapus bookmark ayat ${n}` : `Bookmark ayat ${n}`}
-                    aria-pressed={isMarked}
-                    className={`${iconBtn} ${isMarked ? "text-emerald-500" : ""}`}
-                >
-                    <Bookmark className={`w-[18px] h-[18px] ${isMarked ? "fill-current" : ""}`} />
-                </button>
-                <button onClick={() => actions.copy(n)} aria-label={`Salin ayat ${n}`} className={iconBtn}>
-                    <Copy className="w-[18px] h-[18px]" />
-                </button>
-                <button onClick={() => actions.share(n)} aria-label={`Bagikan ayat ${n}`} className={iconBtn}>
-                    <Share2 className="w-[18px] h-[18px]" />
-                </button>
+                <div data-tur="alat-ayat" className="min-w-0 flex items-center gap-1">
+                    <button
+                        onClick={() => actions.play(n)}
+                        aria-label={isActive && isPlaying ? `Jeda ayat ${n}` : `Putar dari ayat ${n}`}
+                        className={`${iconBtn} ${isActive ? "text-emerald-500" : ""}`}
+                    >
+                        {isActive && isPlaying ? <Pause className="w-[18px] h-[18px] fill-current" /> : <Play className="w-[18px] h-[18px]" />}
+                    </button>
+                    <button
+                        onClick={() => actions.bookmark(n)}
+                        aria-label={isMarked ? `Hapus bookmark ayat ${n}` : `Bookmark ayat ${n}`}
+                        aria-pressed={isMarked}
+                        className={`${iconBtn} ${isMarked ? "text-emerald-500" : ""}`}
+                    >
+                        <Bookmark className={`w-[18px] h-[18px] ${isMarked ? "fill-current" : ""}`} />
+                    </button>
+                    <button onClick={() => actions.copy(n)} aria-label={`Salin ayat ${n}`} className={iconBtn}>
+                        <Copy className="w-[18px] h-[18px]" />
+                    </button>
+                    <button onClick={() => actions.share(n)} aria-label={`Bagikan ayat ${n}`} className={iconBtn}>
+                        <Share2 className="w-[18px] h-[18px]" />
+                    </button>
+                </div>
             </div>
 
             <p className="ayat-arab font-arabic text-right text-slate-900" lang="ar">

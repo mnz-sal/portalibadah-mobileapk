@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Compass, LocateFixed, MapPin, RefreshCw, TriangleAlert } from "lucide-react";
+import { tawarkanTur, useTur } from "@/lib/tur";
 
 // Koordinat Ka'bah
 const KAABA = { lat: 21.422487, lng: 39.826206 };
@@ -63,9 +64,12 @@ export default function KiblatPage() {
         );
     }, []);
 
+    // Izin lokasi diminta setelah turnya selesai, supaya tidak muncul bersamaan
+    const tur = useTur();
     useEffect(() => {
+        if (tur || tawarkanTur("kiblat")) return;
         locate();
-    }, [locate]);
+    }, [tur, locate]);
 
     const onOrientation = useCallback((e: Event) => {
         const ev = e as OrientationEventIOS;
@@ -138,7 +142,7 @@ export default function KiblatPage() {
             <p className="text-sm text-slate-500 mb-6">Letakkan HP mendatar, jauh dari benda logam atau magnet.</p>
 
             {/* Kompas */}
-            <div className="relative mx-auto aspect-square w-full max-w-[320px]">
+            <div data-tur="arah-kiblat" className="relative mx-auto aspect-square w-full max-w-[320px]">
                 {/* Penunjuk arah HP (tetap di atas) */}
                 <div className="absolute left-1/2 -top-1 -translate-x-1/2 z-10 w-0 h-0 border-l-[9px] border-r-[9px] border-t-[14px] border-l-transparent border-r-transparent border-t-emerald-500" />
 
@@ -236,7 +240,7 @@ export default function KiblatPage() {
             )}
 
             {/* Info lokasi */}
-            <div className="mt-5 flex items-center gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-100">
+            <div data-tur="lokasi-kiblat" className="mt-5 flex items-center gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-100">
                 <MapPin className="w-5 h-5 text-emerald-600 shrink-0" />
                 <div className="flex-1 min-w-0 text-sm">
                     {coords ? (

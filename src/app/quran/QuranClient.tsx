@@ -123,7 +123,7 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
             <div className="sticky top-16 lg:top-20 z-20 -mx-4 px-4 pt-4 pb-3 bg-white border-b border-slate-100">
                 <h1 className="text-xl font-bold text-slate-900 mb-3">Al-Qur&apos;an</h1>
                 <form onSubmit={onSearchSubmit}>
-                <label className="flex items-center gap-2 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-emerald-500 transition-colors">
+                <label data-tur="cari-surah" className="flex items-center gap-2 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-emerald-500 transition-colors">
                     <Search className="w-[18px] h-[18px] text-slate-400 shrink-0" />
                     <input
                         type="search"
@@ -143,12 +143,13 @@ export default function QuranClient({ initialSurahs }: QuranClientProps) {
                 </label>
                 </form>
 
-                <div role="tablist" aria-label="Tampilan" className="flex gap-1 mt-3 p-1 overflow-x-auto scrollbar-hide rounded-xl bg-slate-50 border border-slate-100">
+                <div role="tablist" aria-label="Tampilan" data-tur="tab-quran" className="flex gap-1 mt-3 p-1 overflow-x-auto scrollbar-hide rounded-xl bg-slate-50 border border-slate-100">
                     {TABS.map((t) => (
                         <button
                             key={t.id}
                             role="tab"
                             aria-selected={activeTab === t.id}
+                            data-tur={`tab-${t.id}`}
                             onClick={() => {
                                 setQuery("");
                                 setTab(t.id);

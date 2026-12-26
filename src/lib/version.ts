@@ -13,7 +13,7 @@ export const WHATS_NEW: { title: string; desc: string }[] = [
     { title: "Penjelasan ayat yang mudah", desc: "Tiap ayat punya penjelasan ringkas, sebab turun, pendapat ulama, dan konteks untuk ayat yang sering disalahpahami. Bisa juga beberapa ayat atau satu surah sekaligus." },
     { title: "Cari materi dakwah", desc: "Tulis masalahnya dengan bahasa sehari-hari. Hasilnya rangkaian ayat yang saling berkaitan, hadits, pendapat ulama, saran, dan kritik, lengkap dengan sumbernya." },
     { title: "Asisten AI di HP", desc: "Opsional. Menjawab pertanyaan soal ayat dan materi tanpa internet setelah diunduh. Pertanyaan soal hukum dijawab langsung dari tafsir, fatwa, dan hadits." },
-    { title: "Tur aplikasi", desc: "Fitur penting ditunjukkan langsung di tempatnya saat pertama dibuka. Bisa diulang dari Pengaturan." },
+    { title: "Tur dan Buku Panduan", desc: "Tiap menu dikenalkan langsung di tempatnya saat pertama dibuka. Cara memakai semua fitur ada di Pengaturan, bagian Buku Panduan." },
     { title: "Lebih cepat", desc: "Surah panjang terbuka dan digulir lebih lancar, dan perpindahan halaman lebih ringan." },
     { title: "Kabar versi baru", desc: "Notifikasi muncul sekali saat ada versi baru, dengan ringkasan perubahannya di dalam aplikasi." },
     { title: "Rapi di semua layar", desc: "Tampilan disesuaikan untuk HP kecil, tablet, dan HP dengan ukuran teks yang diperbesar." },

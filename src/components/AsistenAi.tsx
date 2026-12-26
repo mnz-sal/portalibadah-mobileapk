@@ -73,7 +73,7 @@ export default function PengaturanAi() {
         <section>
             <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3 px-1">Asisten AI</h2>
             {!s.dukung && (
-                <p className="p-4 rounded-2xl bg-white border border-slate-100 text-[15px] leading-relaxed text-slate-600">
+                <p data-tur="ai" className="p-4 rounded-2xl bg-white border border-slate-100 text-[15px] leading-relaxed text-slate-600">
                     {s.kendala === "ram" ? "RAM HP ini belum cukup untuk menjalankan AI." : s.kendala === "chip" ? "Prosesor HP ini belum didukung." : "Memori HP tidak bisa dibaca."} Penjelasan ayat dan cari topik tetap bisa dipakai.
                 </p>
             )}

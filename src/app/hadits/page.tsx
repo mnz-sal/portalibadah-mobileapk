@@ -153,7 +153,7 @@ export default function HaditsPage() {
             {/* Judul + cari + kitab */}
             <div className="sticky top-16 lg:top-20 z-20 -mx-4 px-4 pt-4 pb-3 bg-white border-b border-slate-100">
                 <h1 className="text-xl font-bold text-slate-900 mb-3">Hadits</h1>
-                <label className="flex items-center gap-2 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-emerald-500 transition-colors">
+                <label data-tur="cari-hadits" className="flex items-center gap-2 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-emerald-500 transition-colors">
                     <Search className="w-[18px] h-[18px] text-slate-400 shrink-0" />
                     <input
                         type="search"
@@ -169,7 +169,7 @@ export default function HaditsPage() {
                         </button>
                     )}
                 </label>
-                <div className="flex gap-2 mt-3 -mx-4 px-4 overflow-x-auto scrollbar-hide" role="tablist" aria-label="Kitab hadits">
+                <div className="flex gap-2 mt-3 -mx-4 px-4 overflow-x-auto scrollbar-hide" role="tablist" aria-label="Kitab hadits" data-tur="kitab-hadits">
                     {BOOKS.map((b) => {
                         const active = b.id === book;
                         return (

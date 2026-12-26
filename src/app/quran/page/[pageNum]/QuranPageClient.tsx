@@ -31,6 +31,7 @@ import { useAudio } from "@/contexts/AudioContext";
 import AyahNumber from "@/components/AyahNumber";
 import LogoLoader from "@/components/LogoLoader";
 import AyahInsightSheet, { InsightAyah } from "@/components/AyahInsightSheet";
+import { dibukaTur, turBerjalan } from "@/lib/tur";
 
 interface QuranPageClientProps {
     pageNum: string;
@@ -261,7 +262,10 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
     const revealChrome = useCallback(() => {
         setChromeVisible(true);
         if (hideTimer.current) clearTimeout(hideTimer.current);
-        hideTimer.current = setTimeout(() => setChromeVisible(false), HIDE_DELAY);
+        hideTimer.current = setTimeout(() => {
+            // Tur menyorot tombol-tombol ini, jadi biarkan tampil sampai layar disentuh lagi
+            if (!turBerjalan()) setChromeVisible(false);
+        }, HIDE_DELAY);
     }, []);
 
     const showToast = (msg: string) => {
@@ -379,6 +383,7 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
     // Terakhir dibaca
     useEffect(() => {
         const t = setTimeout(() => {
+            if (dibukaTur()) return;
             localStorage.setItem("last-read", JSON.stringify({
                 type: "page",
                 id: currentPage,
@@ -557,7 +562,7 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
                         {isPagePlaying ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
                         <span>{isPagePlaying ? "Jeda" : "Putar"}</span>
                     </button>
-                    <button onClick={() => setSheet("translation")} aria-label="Terjemahan dan tafsir" className={iconBtn}>
+                    <button onClick={() => setSheet("translation")} data-tur="terjemahan-halaman" aria-label="Terjemahan dan tafsir" className={iconBtn}>
                         <Languages className="w-5 h-5" />
                     </button>
                     <button
@@ -637,7 +642,7 @@ export default function QuranPageClient({ pageNum }: QuranPageClientProps) {
                 style={{ paddingBottom: "var(--safe-bottom)" }}
             >
                 <div className="max-w-3xl mx-auto px-4 py-3">
-                    <div className="flex items-center gap-3">
+                    <div data-tur="pilih-halaman" className="flex items-center gap-3">
                         <span className="text-xs text-slate-500 tabular-nums w-8">{TOTAL_PAGES}</span>
                         <input
                             type="range"

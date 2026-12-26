@@ -98,7 +98,7 @@ export default function OfflineSettings() {
                         const complete = count >= max;
                         const pct = p ? Math.round((p.done / p.total) * 100) : 0;
                         return (
-                            <div key={source} className={`p-4 ${i === 0 ? "border-b border-slate-100" : ""}`}>
+                            <div key={source} data-tur={i === 0 ? "offline" : undefined} className={`p-4 ${i === 0 ? "border-b border-slate-100" : ""}`}>
                                 <div className="flex items-center gap-3">
                                     <div className="w-6 flex items-center justify-center text-slate-500">
                                         <Icon className="w-5 h-5" />

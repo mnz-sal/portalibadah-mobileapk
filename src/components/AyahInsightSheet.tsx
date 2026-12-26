@@ -8,6 +8,7 @@ import {
     BELUM_DITINJAU, SUMBER, CatatanAyat, IsiSurah, PanduanSurah, bagianAyat, jumlahAyat, muatArab, muatArti, muatPanduan, muatSurah, muatTopik,
     namaSurah, nomorAyat, posisiAyat, sebutAyat,
 } from "@/lib/penjelasan/data";
+import { tawarkanTur } from "@/lib/tur";
 import { useData } from "@/lib/penjelasan/useData";
 import AyahNumber from "@/components/AyahNumber";
 import { JawabanAi, KolomTanya, useTanya } from "@/components/TanyaAi";
@@ -95,6 +96,11 @@ export default function AyahInsightSheet({ ayah, tabAwal = "ayat", onClose, onTo
     }, [onClose, mundur]);
 
     useEffect(() => {
+        const jam = setTimeout(() => tawarkanTur("penjelasan", true), 700);
+        return () => clearTimeout(jam);
+    }, []);
+
+    useEffect(() => {
         document.body.style.overflow = "hidden";
         return () => {
             document.body.style.overflow = "";
@@ -142,14 +148,14 @@ export default function AyahInsightSheet({ ayah, tabAwal = "ayat", onClose, onTo
                             </button>
                         ) : null}
                         <p className="flex-1 min-w-0 font-semibold truncate">{judul}</p>
-                        <button onClick={salinTeks} disabled={!surah} aria-label="Salin penjelasan" className="min-h-9 px-2 flex items-center gap-1.5 text-sm text-slate-500 disabled:opacity-40">
+                        <button onClick={salinTeks} disabled={!surah} data-tur="salin-penjelasan" aria-label="Salin penjelasan" className="min-h-9 px-2 flex items-center gap-1.5 text-sm text-slate-500 disabled:opacity-40">
                             {salin ? <span className="text-emerald-600">Disalin</span> : <Copy className="w-5 h-5" />}
                         </button>
-                        <button onClick={onClose} aria-label="Tutup" className="p-2 -mr-2 text-slate-500">
+                        <button onClick={onClose} data-tur-tutup="" aria-label="Tutup" className="p-2 -mr-2 text-slate-500">
                             <X className="w-5 h-5" />
                         </button>
                     </div>
-                    <div role="tablist" aria-label="Cakupan penjelasan" className="flex gap-5 overflow-x-auto scrollbar-hide">
+                    <div role="tablist" aria-label="Cakupan penjelasan" data-tur="cakupan" className="flex gap-5 overflow-x-auto scrollbar-hide">
                         {TABS.map((t) => (
                             <button
                                 key={t.id}

@@ -1,12 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ArrowLeft, Camera, Image, BellRing, Smartphone, Trash2, ChevronRight, ChevronDown, Moon, Sun, BookOpen, Info, Check, HandHeart, Signpost } from "lucide-react";
+import { ArrowLeft, Camera, Image, BellRing, Smartphone, Trash2, ChevronRight, ChevronDown, Moon, Sun, BookOpen, Info, Check, HandHeart, LifeBuoy, Signpost } from "lucide-react";
 import { APP_THEMES, AppTheme, applyAppTheme, getAppTheme } from "@/lib/theme";
 import OfflineSettings from "@/components/OfflineSettings";
 import PengaturanAi from "@/components/AsistenAi";
 import { APP_VERSION, APK_DOWNLOAD_URL } from "@/lib/version";
-import { mulaiTur } from "@/lib/tur";
+import { ulangTur } from "@/lib/tur";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -49,25 +49,33 @@ export default function SettingsPage() {
 
             <div className="container-app py-6 space-y-6">
 
-                <button
-                    onClick={() => mulaiTur("ulang")}
-                    data-tur="ulang"
-                    className="w-full flex items-center justify-between gap-3 p-4 rounded-2xl bg-white border border-slate-100 hover:bg-slate-50 transition-colors"
-                >
-                    <span className="flex items-center gap-3 text-left">
-                        <Signpost className="w-6 h-5 shrink-0 text-emerald-600" />
-                        <span>
-                            <span className="block font-medium text-slate-900">Tur Aplikasi</span>
-                            <span className="block text-xs text-slate-500">Lihat letak fitur pentingnya</span>
+                <div className="rounded-2xl bg-white border border-slate-100 divide-y divide-slate-100 overflow-hidden">
+                    <Link href="/panduan" data-tur="panduan" className="flex items-center justify-between gap-3 p-4 hover:bg-slate-50 transition-colors">
+                        <span className="flex items-center gap-3">
+                            <LifeBuoy className="w-6 h-5 shrink-0 text-emerald-600" />
+                            <span>
+                                <span className="block font-medium text-slate-900">Buku Panduan</span>
+                                <span className="block text-xs text-slate-500">Cara memakai semua fitur</span>
+                            </span>
                         </span>
-                    </span>
-                    <ChevronRight className="w-5 h-5 shrink-0 text-slate-300" />
-                </button>
+                        <ChevronRight className="w-5 h-5 shrink-0 text-slate-300" />
+                    </Link>
+                    <button onClick={ulangTur} className="w-full flex items-center justify-between gap-3 p-4 hover:bg-slate-50 transition-colors">
+                        <span className="flex items-center gap-3 text-left">
+                            <Signpost className="w-6 h-5 shrink-0 text-emerald-600" />
+                            <span>
+                                <span className="block font-medium text-slate-900">Ulangi Tur Aplikasi</span>
+                                <span className="block text-xs text-slate-500">Kenalan lagi dengan semua menunya</span>
+                            </span>
+                        </span>
+                        <ChevronRight className="w-5 h-5 shrink-0 text-slate-300" />
+                    </button>
+                </div>
 
                 {/* 0. Tema aplikasi */}
                 <section>
                     <h2 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3 px-1">Tema Aplikasi</h2>
-                    <div role="radiogroup" aria-label="Tema aplikasi" className="grid grid-cols-3 gap-2">
+                    <div role="radiogroup" aria-label="Tema aplikasi" data-tur="tema" className="grid grid-cols-3 gap-2">
                         {APP_THEMES.map(({ id, label }) => {
                             const Icon = themeIcon[id];
                             const active = appTheme === id;
@@ -123,6 +131,7 @@ export default function SettingsPage() {
                                     console.error("Camera cancelled/error", e);
                                 }
                             }}
+                            data-tur="foto-latar"
                             className="w-full flex items-center justify-between p-4 hover:bg-slate-50 transition-colors border-b border-slate-50"
                         >
                             <div className="flex items-center gap-3">

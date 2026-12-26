@@ -7,6 +7,7 @@ import type { Rencana, Sumber } from "@/lib/ai/bahan";
 import { nyalakanAi, siapkanAi, tanyaAi, useAi } from "@/lib/ai/mesin";
 import { HAL_AYAT, awalBahan, rapikanJawaban } from "@/lib/ai/perintah";
 import { sebutAyat } from "@/lib/penjelasan/data";
+import { turBerjalan } from "@/lib/tur";
 
 interface Jawaban { id: number; tanya: string; jawab: string; keadaan: "jalan" | "selesai" | "gagal"; rencana?: Rencana }
 
@@ -132,7 +133,7 @@ export function JawabanAi({ sesi, contoh, onAyat, onTopik, ruang = "min-h-[55vh]
     // Memuat model makan belasan detik, jadi mesin dinyalakan dan aturan tetapnya dibacakan selagi penjelasan ayat masih dibaca
     useEffect(() => {
         if (!siap) return;
-        const jam = setTimeout(() => nyalakanAi(awalBahan(HAL_AYAT)), 2500);
+        const jam = setTimeout(() => { if (!turBerjalan()) nyalakanAi(awalBahan(HAL_AYAT)); }, 2500);
         return () => clearTimeout(jam);
     }, [siap]);
     // Bahannya baru dibacakan setelah bagian ini benar-benar dilihat, supaya membaca biasa tidak memakan baterai
@@ -198,6 +199,7 @@ export function KolomTanya({ sesi, petunjuk, className = "" }: { sesi: SesiTanya
                 setTeks("");
                 (document.activeElement as HTMLElement | null)?.blur();
             }}
+            data-tur="tanya"
             className={`flex items-center gap-2 ${className}`}
         >
             <input

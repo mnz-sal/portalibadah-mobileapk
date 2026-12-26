@@ -30,7 +30,7 @@ import { setReadMode } from "@/lib/quran-data";
 import { applyStatusBar, getAppTheme, AppTheme } from "@/lib/theme";
 import AyahInsightSheet, { InsightAyah } from "@/components/AyahInsightSheet";
 import { useAudio } from "@/contexts/AudioContext";
-import { turBerjalan } from "@/lib/tur";
+import { dibukaTur } from "@/lib/tur";
 import AyahList, { AyahActions, AyahListHandle } from "./AyahList";
 
 interface SurahDetailClientProps {
@@ -353,7 +353,7 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
     useEffect(() => {
         const t = setTimeout(() => {
             // Surah yang dibuka oleh tur bukan bacaan pengguna
-            if (turBerjalan()) return;
+            if (dibukaTur()) return;
             const a = surah.ayat.find((x) => x.nomorAyat === currentAyat);
             // Teks ayat ikut disimpan agar beranda bisa menampilkannya tanpa memuat ulang surah
             localStorage.setItem('last-read', JSON.stringify({
@@ -428,6 +428,7 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
                     {audioUrl && (
                         <button
                             onClick={toggleSurahAudio}
+                            data-tur="putar"
                             aria-label={isSurahAudioActive && isPlaying ? "Jeda murottal" : "Putar murottal"}
                             className="h-9 px-3.5 flex items-center gap-1.5 rounded-full bg-emerald-500 text-white text-sm font-semibold active:scale-95 transition-transform"
                         >
@@ -443,13 +444,13 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
                     >
                         <Bookmark className={`w-5 h-5 ${isSurahBookmarked ? 'fill-current' : ''}`} />
                     </button>
-                    <button onClick={() => setSettingsOpen(true)} aria-label="Pengaturan tampilan" className={`${iconBtn} -mr-2`}>
+                    <button onClick={() => setSettingsOpen(true)} data-tur="tampilan" aria-label="Pengaturan tampilan" className={`${iconBtn} -mr-2`}>
                         <SlidersHorizontal className="w-5 h-5" />
                     </button>
                 </div>
                 {/* Pilihan mode baca */}
                 <div className="container-app max-w-3xl pb-2">
-                    <div role="tablist" aria-label="Mode baca" className="grid grid-cols-2 p-1 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium">
+                    <div role="tablist" aria-label="Mode baca" data-tur="mode-baca" className="grid grid-cols-2 p-1 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium">
                         <button role="tab" aria-selected className="min-h-8 px-1 rounded-lg bg-emerald-500 text-white">Per Ayat</button>
                         <button
                             role="tab"
@@ -463,7 +464,7 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
                         </button>
                     </div>
                     {/* Lompat ke ayat: ikut menempel di header */}
-                    <form onSubmit={handleJump} className="mt-2 flex items-center gap-2 h-9 pl-3 pr-1 rounded-full bg-slate-50 border border-slate-200">
+                    <form onSubmit={handleJump} data-tur="lompat" className="mt-2 flex items-center gap-2 h-9 pl-3 pr-1 rounded-full bg-slate-50 border border-slate-200">
                         <CornerDownRight className="w-4 h-4 text-slate-400 shrink-0" />
                         <input
                             type="number"
@@ -619,7 +620,7 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
                             <div className="w-10 h-1 rounded-full bg-slate-300 mx-auto mb-4" />
                             <div className="flex items-center justify-between mb-5">
                                 <h2 className="font-semibold text-lg">Tampilan bacaan</h2>
-                                <button onClick={() => setSettingsOpen(false)} aria-label="Tutup" className={iconBtn}>
+                                <button onClick={() => setSettingsOpen(false)} data-tur-tutup="" aria-label="Tutup" className={iconBtn}>
                                     <X className="w-5 h-5" />
                                 </button>
                             </div>
@@ -657,7 +658,7 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
                             </div>
 
                             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Ukuran huruf Arab</p>
-                            <div className="flex items-center gap-3 mb-2">
+                            <div data-tur="ukuran-arab" className="flex items-center gap-3 mb-2">
                                 <button
                                     onClick={() => changeArabSize(-1)}
                                     disabled={arabSize === ARAB_SIZES[0]}
@@ -685,7 +686,7 @@ export default function SurahDetailClient({ surah }: SurahDetailClientProps) {
                             </p>
 
                             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Tampilkan</p>
-                            <div className="rounded-2xl border border-slate-200 divide-y divide-slate-200 mb-6">
+                            <div data-tur="terjemahan" className="rounded-2xl border border-slate-200 divide-y divide-slate-200 mb-6">
                                 {[
                                     { label: "Teks Latin", value: showLatin, set: changeShowLatin },
                                     { label: "Terjemahan", value: showTranslation, set: changeShowTranslation },

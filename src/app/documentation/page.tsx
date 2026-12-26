@@ -34,7 +34,8 @@ const CHANGELOG: { version: string; date: string; items: string[] }[] = [
         version: APP_VERSION,
         date: RELEASE_DATE,
         items: [
-            "Tur aplikasi: fitur penting ditunjukkan langsung di tempatnya. Bisa diulang dari Pengaturan > Tur Aplikasi.",
+            "Tur aplikasi: tur umum di Beranda, lalu tur tiap menu saat menunya pertama dibuka. Bisa diulang dari Pengaturan.",
+            "Buku Panduan di Pengaturan: cara memakai semua fitur, bisa dicari, dan letak tombolnya bisa ditunjukkan langsung.",
             "Perbaikan: Asisten AI tidak lagi lama menyala di HP yang kartu SD-nya bermasalah.",
         ],
     },

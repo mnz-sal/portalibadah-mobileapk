@@ -103,7 +103,7 @@ export default function Navbar() {
 
                         <div className="flex items-center gap-2 md:gap-4">
                             {/* Desktop Nav Links */}
-                            <div data-tur="menu" className="hidden lg:flex items-center gap-1">
+                            <div className="hidden lg:flex items-center gap-1">
                                 {navLinks.map((link) => {
                                     const Icon = link.icon;
                                     const isActive = pathname === link.href;
@@ -112,6 +112,7 @@ export default function Navbar() {
                                         <Link
                                             key={link.href}
                                             href={link.href}
+                                            data-tur={`menu-${link.href.slice(1)}`}
                                             className={`flex items-center gap-2 px-3 xl:px-4 py-2.5 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200 ${isActive
                                                 ? "bg-emerald-500 text-white"
                                                 : getButtonStyle()
@@ -179,6 +180,7 @@ export default function Navbar() {
                             {/* Settings Button */}
                             <Link
                                 href="/settings"
+                                data-tur="pengaturan"
                                 aria-label="Pengaturan"
                                 className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl transition-colors ${getButtonStyle()}`}
                             >

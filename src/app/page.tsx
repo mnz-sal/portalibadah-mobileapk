@@ -314,6 +314,7 @@ export default function HomePage() {
       {/* Tombol utama: baca Al-Qur'an */}
       <Link
         href={lastRead ? (lastRead.type === 'page' ? `/quran/page/${lastRead.id}` : ayatHref) : "/quran"}
+        data-tur="lanjut-baca"
         className="flex items-center gap-3 min-h-16 py-2.5 px-5 rounded-2xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/20 active:scale-[0.99] transition-transform"
       >
         <BookOpen className="w-6 h-6 shrink-0" />

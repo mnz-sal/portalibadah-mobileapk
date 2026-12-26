@@ -84,10 +84,10 @@ export default function CariClient() {
                     }}
                     className="flex items-center gap-1"
                 >
-                    <button type="button" onClick={() => (adaIsi ? bukaTopik(null) : router.push("/quran"))} aria-label="Kembali" className="p-2 -ml-2 text-slate-500">
+                    <button type="button" onClick={() => (adaIsi ? bukaTopik(null) : router.push("/quran"))} data-tur-tutup={adaIsi ? "" : undefined} aria-label="Kembali" className="p-2 -ml-2 text-slate-500">
                         <ArrowLeft className="w-5 h-5" />
                     </button>
-                    <label className="flex-1 min-w-0 flex items-center gap-2 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-emerald-500">
+                    <label data-tur="kotak-materi" className="flex-1 min-w-0 flex items-center gap-2 h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus-within:border-emerald-500">
                         <Search className="w-[18px] h-[18px] text-slate-400 shrink-0" />
                         <input
                             ref={kotak}
@@ -172,13 +172,13 @@ function BarisPaham({ paham, onMulai }: { paham: Paham | null; onMulai: () => vo
 function DaftarTopik({ topik, onPilih }: { topik: Topik[]; onPilih: (id: string) => void }) {
     return (
         <>
-            {KELOMPOK.map((kel) => (
-                <section key={kel} className="pt-6">
+            {KELOMPOK.map((kel, i) => (
+                <section key={kel} data-tur={i === 0 ? "topik" : undefined} className="pt-6">
                     <h2 className="mb-1 font-semibold text-slate-900">{kel}</h2>
                     <ul className="grid gap-x-6" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, calc(130px * var(--skala-teks))), 1fr))" }}>
-                        {topik.filter((t) => t.kel === kel).map((t) => (
+                        {topik.filter((t) => t.kel === kel).map((t, j) => (
                             <li key={t.id} className="border-b border-slate-100">
-                                <button onClick={() => onPilih(t.id)} className="w-full min-h-11 py-2 text-left text-[15px] leading-snug text-slate-600">
+                                <button onClick={() => onPilih(t.id)} data-tur={i + j === 0 ? "contoh-topik" : undefined} className="w-full min-h-11 py-2 text-left text-[15px] leading-snug text-slate-600">
                                     {t.nama}
                                 </button>
                             </li>
@@ -266,7 +266,7 @@ function TampilMateri({ materi, arti, khusus, onTopik, onAyat }: {
                 </section>
             ))}
 
-            <button onClick={salinMateri} className="w-full min-h-12 py-2 rounded-xl bg-emerald-500 text-white font-semibold flex items-center justify-center gap-2">
+            <button onClick={salinMateri} data-tur="salin-materi" className="w-full min-h-12 py-2 rounded-xl bg-emerald-500 text-white font-semibold flex items-center justify-center gap-2">
                 <Copy className="w-[18px] h-[18px]" />
                 {salin === "ok" ? "Materi disalin" : salin === "gagal" ? "Gagal menyalin" : "Salin materi ceramah"}
             </button>

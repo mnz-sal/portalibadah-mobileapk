@@ -33,7 +33,6 @@ export default function BottomNav() {
     return (
         <nav
             aria-label="Navigasi utama"
-            data-tur="menu"
             className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-slate-200"
             style={{ paddingBottom: "var(--safe-bottom)" }}
         >
@@ -44,6 +43,7 @@ export default function BottomNav() {
                         <li key={href}>
                             <Link
                                 href={href}
+                                data-tur={`menu-${href.slice(1)}`}
                                 aria-current={active ? "page" : undefined}
                                 className={`relative h-full flex flex-col items-center justify-center gap-1 teks-nav whitespace-nowrap transition-colors ${active ? "text-emerald-500 font-bold" : "text-slate-500 font-medium active:text-slate-700"}`}
                             >
