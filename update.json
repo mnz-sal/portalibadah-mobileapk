@@ -1,11 +1,12 @@
 {
-    "version": "1.7.1",
+    "version": "1.7.2",
     "url": "https://github.com/mnz-sal/portalibadah-mobileapk/releases/latest/download/PortalIbadah.apk",
     "baru": [
-        "Penjelasan ayat yang mudah, lengkap dengan sebab turun dan pendapat ulama",
-        "Cari materi dakwah dengan bahasa sehari-hari, beserta ayat, hadits, dan sumbernya",
-        "Asisten AI di HP tanpa internet (opsional), sekarang lebih cepat menyala",
-        "Tur di tiap menu, dan Buku Panduan di Pengaturan",
-        "Surah panjang terbuka dan digulir lebih lancar"
-    ]
+        "Mushaf sekarang selalu bingkai hijau",
+        "Surah langsung terbuka per halaman, tampilan per ayat tinggal satu tekan",
+        "Asisten AI bisa dipakai di HP dengan RAM 4 GB, walau jawabannya lebih lambat",
+        "Setelah versi ini, pembaruan biasa terpasang sendiri tanpa unduh ulang",
+        "Simpan mushaf untuk offline tidak lagi gagal di HP yang hampir penuh"
+    ],
+    "isi": []
 }
